@@ -1,16 +1,23 @@
 using UnityEngine;
 
-public class ChessPiece : MonoBehaviour
+[CreateAssetMenu(fileName = "Chess Piece Data", menuName = "Chess Piece/New Piece Data")]
+public class ChessPiece : ScriptableObject
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        
-    }
+    [Header("Piece Information")]
+    public string pieceName;
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
+    [Header("Attack Stat")]
+    public float attackDamage;
+    public float attackCooldown;
+    public float attackNuckbackForce;
+    public float attackDashForce;
+    public float attackLength;
+    public float attackRange;
+    public AttackShape attackShape;
+}
+
+public enum AttackShape
+{
+    Ragtangle,
+    Circle
 }
