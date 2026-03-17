@@ -2,10 +2,16 @@ using UnityEngine;
 
 public class PlayerPromotion : MonoBehaviour
 {
-    [SerializeField] ChessPiece chessPiece;
+    [SerializeField] private GameObject[] chessPieces = new GameObject[6];
+    [SerializeField] private PlayerChessPieceData[] playerChessPieceDatas = new PlayerChessPieceData[6];
+    private GameObject currentChessPiece;
+    private PlayerChessPieceData currentChessPieceData;
+    private IPieceAction currentChessPieceAction;
     private PlayerController playerController;
     private int currentPieceIndex = 0;
     private int targetPieceIndex = 0;
+    private float promotionDuration = 0f;
+    private float[] promotionCooldowns = new float[6];
 
     public void Initialize(PlayerController pc)
     {
@@ -14,15 +20,52 @@ public class PlayerPromotion : MonoBehaviour
 
     private void Start()
     {
-        playerController.playerAction.SetChessPiece(chessPiece);
+        Promote(0);
     }
 
     private void Update()
     {
-        if (playerController.playerInput.promotionInput > -1)
+        ManageTime();
+
+        targetPieceIndex = playerController.playerInput.promotionInput;
+        if ((targetPieceIndex == 0 || promotionDuration <= 0) && currentPieceIndex != 0)
         {
-            Debug.Log($"From {currentPieceIndex} to {playerController.playerInput.promotionInput} Promotion!");
-            currentPieceIndex = playerController.playerInput.promotionInput;
-        }     
+            Promote(0);
+        }
+        else if (targetPieceIndex > 0 && promotionCooldowns[targetPieceIndex] <= 0 && currentPieceIndex != targetPieceIndex)
+        {
+            Debug.Log($"From {currentPieceIndex} to {targetPieceIndex} Promotion!");
+            Promote(targetPieceIndex);
+        }
+    }
+
+    private void ManageTime()
+    {
+        for (int i = 0; i < promotionCooldowns.Length; i++)
+        {
+            promotionCooldowns[i] -= Time.deltaTime;
+        }
+        promotionDuration -= Time.deltaTime;
+    }
+
+    private void Promote(int targetPieceIndex)
+    {
+        foreach (GameObject piece in chessPieces)
+        {
+            piece.SetActive(false);
+        }
+
+        currentPieceIndex = targetPieceIndex;
+
+        promotionCooldowns[currentPieceIndex] = playerChessPieceDatas[currentPieceIndex].promotionCooldown;
+        promotionDuration = playerChessPieceDatas[currentPieceIndex].promotionDuration;
+
+        currentChessPieceData = playerChessPieceDatas[currentPieceIndex];
+        currentChessPiece = chessPieces[currentPieceIndex];
+        currentChessPiece.SetActive(true);
+
+        currentChessPieceAction = currentChessPiece.GetComponent<IPieceAction>();
+
+        playerController.SetChessPiece(currentChessPieceAction, currentChessPieceData);
     }
 }

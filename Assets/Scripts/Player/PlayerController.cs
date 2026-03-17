@@ -7,6 +7,8 @@ public class PlayerController : MonoBehaviour
     public PlayerAction playerAction { get; private set; }
     public PlayerPromotion playerPromotion { get; private set; }
     public Rigidbody playerRigidbody { get; private set; }
+    public PlayerState playerState { get; private set; }
+    public IPieceAction playerChessPieceAction { get; private set; }
 
     private void Awake()
     {
@@ -30,6 +32,25 @@ public class PlayerController : MonoBehaviour
     // Update is called once per frame
     private void Update()
     {
-        
+
+    }
+
+    public void SetChessPiece(IPieceAction chessPieceAction, PlayerChessPieceData chessPieceData)
+    {
+        playerChessPieceAction = chessPieceAction;
+        playerMovement.SetChessPieceData(chessPieceData);
+    }
+
+    public PlayerState SetPlayerState(PlayerState state)
+    {
+        return playerState = state;
+    }
+
+    public enum PlayerState
+    {
+        Idle,
+        Attack,
+        Skill,
+        Damaged
     }
 }

@@ -32,5 +32,6 @@ public class PlayerInput : MonoBehaviour
         else if (Input.GetKeyDown(KeyCode.Alpha3)) promotionInput = 2;
         else if (Input.GetKeyDown(KeyCode.Alpha4)) promotionInput = 3;
         else if (Input.GetKeyDown(KeyCode.Alpha5)) promotionInput = 4;
+        else if (Input.GetKeyDown(KeyCode.Alpha6)) promotionInput = 5;
     }
 }

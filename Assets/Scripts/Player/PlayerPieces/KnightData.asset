@@ -10,13 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: a86459dbbff12482aa0feaf68a09bf92, type: 3}
-  m_Name: PawnData
+  m_Name: KnightData
   m_EditorClassIdentifier: Assembly-CSharp::ChessPiece
-  pieceName: Pawn
-  attackDamage: 5
-  attackCooldown: 0.7
-  attackNuckbackForce: 5
-  attackDashForce: 15
+  attackDamage: 7
+  attackCooldown: 1
+  attackNuckbackForce: 7
+  attackDashForce: 0
+  attackDashDuration: 0.2
   attackLength: 1
   attackRange: 1
-  attackShape: 0
+  moveSpeed: 7
+  promotionCooldown: 5
+  promotionDuration: 5
