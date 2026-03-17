@@ -28,11 +28,11 @@ public class PlayerPromotion : MonoBehaviour
         ManageTime();
 
         targetPieceIndex = playerController.playerInput.promotionInput;
-        if ((targetPieceIndex == 0 || promotionDuration <= 0) && currentPieceIndex != 0)
+        if ((targetPieceIndex == 0 || promotionDuration <= 0) && currentPieceIndex != 0 && playerController.playerState == PlayerController.PlayerState.Idle)
         {
             Promote(0);
         }
-        else if (targetPieceIndex > 0 && promotionCooldowns[targetPieceIndex] <= 0 && currentPieceIndex != targetPieceIndex)
+        else if (targetPieceIndex > 0 && promotionCooldowns[targetPieceIndex] <= 0 && currentPieceIndex != targetPieceIndex && playerController.playerState == PlayerController.PlayerState.Idle)
         {
             Debug.Log($"From {currentPieceIndex} to {targetPieceIndex} Promotion!");
             Promote(targetPieceIndex);

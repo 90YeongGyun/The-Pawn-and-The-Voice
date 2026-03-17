@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChessPiece
   attackDamage: 5
   attackCooldown: 1
-  attackNuckbackForce: 5
+  attackNuckbackForce: 10
   attackDashForce: 15
   attackDashDuration: 0.1
   attackLength: 1
