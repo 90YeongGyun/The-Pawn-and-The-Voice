@@ -7,6 +7,7 @@ public class PlayerInput : MonoBehaviour
     public float verticalInput { get; private set; } // 상하 입력 (-1 = 하, 0 = 정지, 1 = 상)
     public Vector3 mousePosition { get; private set; } // 마우스 위치
     public bool mouseLeftClick { get; private set; } // 마우스 왼쪽 클릭
+    public bool mouseRightClick { get; private set; } // 마우스 오른쪽 클릭
     public int promotionInput { get; private set; } // 프로모션 숫자 입력
 
     public void Initialize(PlayerController pc)
@@ -25,6 +26,7 @@ public class PlayerInput : MonoBehaviour
         verticalInput = Input.GetAxisRaw("Vertical");
         mousePosition = Input.mousePosition;
         mouseLeftClick = Input.GetMouseButtonDown(0);
+        mouseRightClick = Input.GetMouseButtonDown(1);
         
         promotionInput = -1;
         if (Input.GetKeyDown(KeyCode.Alpha1)) promotionInput = 0;

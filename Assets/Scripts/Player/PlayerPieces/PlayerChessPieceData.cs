@@ -6,6 +6,7 @@ public class PlayerChessPieceData : ScriptableObject
     [Header("Attack Stat")]
     public float attackDamage;
     public float attackCooldown;
+    public float attackWindup;
     public float attackNuckbackForce;
     public float attackDashForce;
     public float attackDashDuration;

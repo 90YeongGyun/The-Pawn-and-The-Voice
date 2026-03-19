@@ -6,13 +6,14 @@ public class PlayerController : MonoBehaviour
     public PlayerMovement playerMovement { get; private set; }
     public PlayerAction playerAction { get; private set; }
     public PlayerPromotion playerPromotion { get; private set; }
-    public Rigidbody playerRigidbody { get; private set; }
+    public CharacterController playerCharacterController { get; private set; }
     public PlayerState playerState { get; private set; }
+    public PieceState playerPieceState { get; private set; }
     public IPieceAction playerChessPieceAction { get; private set; }
 
     private void Awake()
     {
-        playerRigidbody = GetComponent<Rigidbody>();
+        playerCharacterController = GetComponent<CharacterController>();
         playerInput = GetComponent<PlayerInput>();
         playerMovement = GetComponent<PlayerMovement>();
         playerAction = GetComponent<PlayerAction>();
@@ -26,7 +27,7 @@ public class PlayerController : MonoBehaviour
 
     private void Start()
     {
-        
+
     }
 
     private void Update()
@@ -34,9 +35,10 @@ public class PlayerController : MonoBehaviour
 
     }
 
-    public void SetChessPiece(IPieceAction chessPieceAction, PlayerChessPieceData chessPieceData)
+    public void SetChessPiece(IPieceAction chessPieceAction, PlayerChessPieceData chessPieceData, PieceState pieceState)
     {
-        playerChessPieceAction = chessPieceAction;
+        playerPieceState = pieceState;
+        playerAction.SetChessPieceAction(chessPieceAction);
         playerMovement.SetChessPieceData(chessPieceData);
     }
 
@@ -51,5 +53,15 @@ public class PlayerController : MonoBehaviour
         Attack,
         Skill,
         Damaged
+    }
+
+    public enum PieceState
+    {
+        Pawn,
+        Bishop,
+        Knight,
+        Rook,
+        Queen,
+        King
     }
 }

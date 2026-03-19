@@ -8,6 +8,7 @@ public class PlayerPromotion : MonoBehaviour
     private PlayerChessPieceData currentChessPieceData;
     private IPieceAction currentChessPieceAction;
     private PlayerController playerController;
+    private PlayerController.PieceState pieceState;
     private int currentPieceIndex = 0;
     private int targetPieceIndex = 0;
     private float promotionDuration = 0f;
@@ -66,6 +67,28 @@ public class PlayerPromotion : MonoBehaviour
 
         currentChessPieceAction = currentChessPiece.GetComponent<IPieceAction>();
 
-        playerController.SetChessPiece(currentChessPieceAction, currentChessPieceData);
+        switch (currentPieceIndex)
+        {
+            case 0:
+                pieceState = PlayerController.PieceState.Pawn;
+                break;
+            case 1:
+                pieceState = PlayerController.PieceState.Bishop;
+                break;
+            case 2:
+                pieceState = PlayerController.PieceState.Knight;
+                break;
+            case 3:
+                pieceState = PlayerController.PieceState.Rook;
+                break;
+            case 4:
+                pieceState = PlayerController.PieceState.Queen;
+                break;
+            case 5:
+                pieceState = PlayerController.PieceState.King;
+                break;
+        }
+
+        playerController.SetChessPiece(currentChessPieceAction, currentChessPieceData, pieceState);
     }
 }

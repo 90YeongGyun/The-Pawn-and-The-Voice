@@ -6,42 +6,45 @@ public class QueenAction : MonoBehaviour, IPieceAction
 {
     [SerializeField] private PlayerChessPieceData pieceData;
     [SerializeField] private DamageCaster attackZone;
-    private Rigidbody playerRigidbody;
+    private PlayerController playerController;
+    private CharacterController playerCharacterController;
 
     private void Awake()
     {
-        playerRigidbody = GetComponentInParent<Rigidbody>();
+        playerCharacterController = GetComponentInParent<CharacterController>();
         attackZone.DisableCaster();
     }
 
-    public void ExcuteAttack(Action onAttackStart, Action onAttackEnd)
+    public void Initialize(PlayerController pc)
+    {
+        if (playerController == null)
+        {
+            playerController = pc;  
+        }
+    }
+
+    public void ExcuteAttack(LayerMask targetLayer, Action onAttackStart, Action onAttackEnd)
     {
         StartCoroutine(AttackDelay(onAttackStart, onAttackEnd));
-        StartCoroutine(AttackDash());
-        StartCoroutine(ShowAttackZone());
+        StartCoroutine(AttackRoutine(targetLayer));
     }
-    public void ExcuteSkill(Action onSkillStart, Action onSkillEnd)
+    public void ExcuteSkill(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
         
     }
 
-    IEnumerator AttackDelay(Action onAttackStart, Action onAttackEnd)
+    private IEnumerator AttackDelay(Action onAttackStart, Action onAttackEnd)
     {
         onAttackStart?.Invoke();
         yield return new WaitForSeconds(pieceData.attackCooldown);
         onAttackEnd?.Invoke();
     }
 
-    IEnumerator AttackDash()
+    private IEnumerator AttackRoutine(LayerMask targetLayer)
     {
-        playerRigidbody.AddForce(transform.forward * pieceData.attackDashForce, ForceMode.Impulse);
-        yield return new WaitForSeconds(pieceData.attackDashDuration);
-        playerRigidbody.linearVelocity = Vector3.zero;
-    }
-
-    IEnumerator ShowAttackZone()
-    {
-        attackZone.EnableCaster(transform.forward, pieceData.attackDamage, pieceData.attackNuckbackForce);
+        yield return new WaitForSeconds(pieceData.attackWindup);
+        playerController.playerMovement.AddImpact(transform.forward, pieceData.attackDashForce, 10f);
+        attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackNuckbackForce);
         yield return new WaitForSeconds(0.1f);
         attackZone.DisableCaster();
     }
