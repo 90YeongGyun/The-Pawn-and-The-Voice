@@ -38,7 +38,7 @@ public class PlayerController : MonoBehaviour
     public void SetChessPiece(IPieceAction chessPieceAction, PlayerChessPieceData chessPieceData, PieceState pieceState)
     {
         playerPieceState = pieceState;
-        playerAction.SetChessPieceAction(chessPieceAction);
+        playerAction.SetChessPieceAction(chessPieceAction, chessPieceData);
         playerMovement.SetChessPieceData(chessPieceData);
     }
 
@@ -52,6 +52,7 @@ public class PlayerController : MonoBehaviour
         Idle,
         Attack,
         Skill,
+        AimingSkill,
         Damaged
     }
 

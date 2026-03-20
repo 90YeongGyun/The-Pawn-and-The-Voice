@@ -13,13 +13,23 @@ MonoBehaviour:
   m_Name: BishopData
   m_EditorClassIdentifier: Assembly-CSharp::ChessPiece
   attackDamage: 5
+  attackDelay: 0.5
   attackCooldown: 0.7
   attackWindup: 0.2
-  attackNuckbackForce: 7
+  attackKnockbackForce: 0
   attackDashForce: -10
   attackDashDuration: 0.1
   attackLength: 0
   attackRange: 0.5
+  skillDamage: 20
+  skillDelay: 7
+  skillCooldown: 10
+  skillWindup: 0.5
+  skillKnockbackForce: 0
+  skillDashForce: 0
+  skillDashDuration: 0
+  skillLength: 0
+  skillRange: 0
   moveSpeed: 6
   promotionCooldown: 5
   promotionDuration: 5

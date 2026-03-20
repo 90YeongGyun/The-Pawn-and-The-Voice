@@ -27,7 +27,11 @@ public class PlayerMovement : MonoBehaviour
         if (playerController.playerState == PlayerController.PlayerState.Idle)
         {
             Move();
-            Rotate();    
+            Rotate();
+        }
+        else if (playerController.playerState == PlayerController.PlayerState.AimingSkill)
+        {
+            Rotate();
         }
     }
 
@@ -59,10 +63,10 @@ public class PlayerMovement : MonoBehaviour
             StopCoroutine(impactCoroutine);
         }
 
-        impactCoroutine = StartCoroutine(KnockbackCoroutine(impactVelocity, drag));
+        impactCoroutine = StartCoroutine(ImpactCoroutine(impactVelocity, drag));
     }
 
-    private IEnumerator KnockbackCoroutine(Vector3 velocity, float drag)
+    private IEnumerator ImpactCoroutine(Vector3 velocity, float drag)
     {
         while (velocity.magnitude > 0.2f)
         {

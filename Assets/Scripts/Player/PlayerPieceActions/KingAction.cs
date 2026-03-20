@@ -6,12 +6,11 @@ public class KingAction : MonoBehaviour, IPieceAction
 {
     [SerializeField] private PlayerChessPieceData pieceData;
     [SerializeField] private DamageCaster attackZone;
+    private PlayerController.PlayerState returnSkillState = PlayerController.PlayerState.Skill;
     private PlayerController playerController;
-    private CharacterController playerCharacterController;
 
     private void Awake()
     {
-        playerCharacterController = GetComponentInParent<CharacterController>();
         attackZone.DisableCaster();
     }
 
@@ -21,6 +20,11 @@ public class KingAction : MonoBehaviour, IPieceAction
         {
             playerController = pc;  
         }
+    }
+
+    public PlayerController.PlayerState GetPlayerState()
+    {
+        return returnSkillState;
     }
 
     public void ExcuteAttack(LayerMask targetLayer, Action onAttackStart, Action onAttackEnd)
@@ -44,7 +48,7 @@ public class KingAction : MonoBehaviour, IPieceAction
     {
         yield return new WaitForSeconds(pieceData.attackWindup);
         playerController.playerMovement.AddImpact(transform.forward, pieceData.attackDashForce, 10f);
-        attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackNuckbackForce);
+        attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce);
         yield return new WaitForSeconds(0.1f);
         attackZone.DisableCaster();
     }
