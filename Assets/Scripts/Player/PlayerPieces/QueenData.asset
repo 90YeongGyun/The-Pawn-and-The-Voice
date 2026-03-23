@@ -13,13 +13,23 @@ MonoBehaviour:
   m_Name: QueenData
   m_EditorClassIdentifier: Assembly-CSharp::ChessPiece
   attackDamage: 10
+  attackDelay: 0
   attackCooldown: 0.7
   attackWindup: 0.2
-  attackNuckbackForce: 15
+  attackKnockbackForce: 10
   attackDashForce: 15
   attackDashDuration: 0.1
   attackLength: 1
   attackRange: 1
+  skillDamage: 0
+  skillDelay: 0
+  skillCooldown: 0
+  skillWindup: 0
+  skillKnockbackForce: 0
+  skillDashForce: 0
+  skillDashDuration: 0
+  skillLength: 0
+  skillRange: 0
   moveSpeed: 8
   promotionCooldown: 5
   promotionDuration: 5

@@ -16,7 +16,6 @@ public class EnemyMovement : MonoBehaviour
         
     }
 
-    // Update is called once per frame
     void Update()
     {
         
@@ -24,6 +23,7 @@ public class EnemyMovement : MonoBehaviour
 
     public void AddImpact(Vector3 direction, float force, float drag)
     {
+        enemyController.enemyNavAgent.enabled = false;
         direction.y = 0;
         Vector3 impactVelocity = direction * force;
 
@@ -45,6 +45,7 @@ public class EnemyMovement : MonoBehaviour
 
             yield return null;
         }
+        enemyController.enemyNavAgent.enabled = true;
 
         impactCoroutine = null;
     }

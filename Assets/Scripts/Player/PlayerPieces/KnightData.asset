@@ -13,13 +13,23 @@ MonoBehaviour:
   m_Name: KnightData
   m_EditorClassIdentifier: Assembly-CSharp::ChessPiece
   attackDamage: 7
+  attackDelay: 0
   attackCooldown: 1
   attackWindup: 0.2
-  attackNuckbackForce: 15
-  attackDashForce: 50
+  attackKnockbackForce: 10
+  attackDashForce: 20
   attackDashDuration: 0.15
   attackLength: 1
   attackRange: 1
+  skillDamage: 0
+  skillDelay: 0
+  skillCooldown: 0
+  skillWindup: 0
+  skillKnockbackForce: 0
+  skillDashForce: 0
+  skillDashDuration: 0
+  skillLength: 0
+  skillRange: 0
   moveSpeed: 7
   promotionCooldown: 5
   promotionDuration: 5

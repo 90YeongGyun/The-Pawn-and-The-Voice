@@ -16,7 +16,7 @@ MonoBehaviour:
   attackDelay: 0
   attackCooldown: 0.7
   attackWindup: 0.1
-  attackNuckbackForce: 10
+  attackKnockbackForce: 10
   attackDashForce: 15
   attackDashDuration: 0.1
   attackLength: 1
@@ -25,7 +25,7 @@ MonoBehaviour:
   skillDelay: 0
   skillCooldown: 4
   skillWindup: 0
-  skillNuckbackForce: 0
+  skillKnockbackForce: 0
   skillDashForce: 0
   skillDashDuration: 0
   skillLength: 0

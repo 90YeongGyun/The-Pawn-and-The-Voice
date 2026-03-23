@@ -71,7 +71,7 @@ public class DamageCaster : MonoBehaviour
         if (hitColliders.Length == 0) return;
 
         var sortedHits = hitColliders
-            .OrderBy(col => Vector3.Distance(transform.position, col.transform.position))
+            .OrderBy(col => -Vector3.Distance(transform.position, col.transform.position))
             .ToList();
 
         if (isSingleTarget)

@@ -16,7 +16,7 @@ MonoBehaviour:
   attackDelay: 0.5
   attackCooldown: 0.7
   attackWindup: 0.2
-  attackKnockbackForce: 0
+  attackKnockbackForce: 10
   attackDashForce: -10
   attackDashDuration: 0.1
   attackLength: 0
