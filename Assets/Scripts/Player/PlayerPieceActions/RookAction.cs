@@ -6,6 +6,10 @@ public class RookAction : MonoBehaviour, IPieceAction
 {
     [SerializeField] private PlayerChessPieceData pieceData;
     [SerializeField] private DamageCaster attackZone;
+    [SerializeField] private DamageCaster skillZone;
+    [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private GameObject mirageRookPrefab;
+    private GameObject activeMirageRook = null;
     private PlayerController.PlayerState returnSkillState = PlayerController.PlayerState.Skill;
     private PlayerController playerController;
 
@@ -28,27 +32,71 @@ public class RookAction : MonoBehaviour, IPieceAction
 
     public void ExcuteAttack(LayerMask targetLayer, Action onAttackStart, Action onAttackEnd)
     {
-        StartCoroutine(AttackDelay(onAttackStart, onAttackEnd));
-        StartCoroutine(AttackRoutine(targetLayer));
+        StartCoroutine(AttackRoutine(targetLayer, onAttackStart, onAttackEnd));
     }
     public void ExcuteSkill(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
-        
+        StartCoroutine(SkillRoutine(targetLayer, onSkillStart, onSkillEnd));
     }
 
-    private IEnumerator AttackDelay(Action onAttackStart, Action onAttackEnd)
+    private IEnumerator AttackRoutine(LayerMask targetLayer, Action onAttackStart, Action onAttackEnd)
     {
         onAttackStart?.Invoke();
-        yield return new WaitForSeconds(pieceData.attackCooldown);
-        onAttackEnd?.Invoke();
-    }
 
-    private IEnumerator AttackRoutine(LayerMask targetLayer)
-    {
         yield return new WaitForSeconds(pieceData.attackWindup);
         playerController.playerMovement.AddImpact(transform.forward, pieceData.attackDashForce, 10f);
         attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce);
-        yield return new WaitForSeconds(0.1f);
+        yield return new WaitForSeconds(pieceData.attackDashDuration);
         attackZone.DisableCaster();
+
+        yield return new WaitForSeconds(pieceData.attackDelay);
+        onAttackEnd?.Invoke();
+    }
+
+    private IEnumerator SkillRoutine(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
+    {
+        onSkillStart?.Invoke();
+
+        Vector3 mouseTargetPosition = GetMouseFloorPosition();
+
+        Vector3 finalPosition = playerController.transform.position + playerController.transform.forward;
+
+        if (mouseTargetPosition != Vector3.zero)
+        {
+            Vector3 startPosition = playerController.transform.position;
+
+            Vector3 startFlatPosition = new Vector3(startPosition.x, 0, startPosition.z);
+            Vector3 targetFlatPosition = new Vector3(mouseTargetPosition.x, 0, mouseTargetPosition.z);
+
+            Vector3 offset = targetFlatPosition - startFlatPosition;
+
+            offset = Vector3.ClampMagnitude(offset, pieceData.skillLength);
+
+            finalPosition = new Vector3(startPosition.x + offset.x, 1f, startPosition.z + offset.z);
+        }
+
+        if (activeMirageRook != null)
+        {
+            Destroy(activeMirageRook);
+        }
+
+        yield return new WaitForSeconds(pieceData.skillWindup);
+
+        activeMirageRook = Instantiate(mirageRookPrefab, finalPosition, Quaternion.identity);
+        Destroy(activeMirageRook, pieceData.skillDashDuration);
+
+        onSkillEnd?.Invoke();
+    }
+
+    private Vector3 GetMouseFloorPosition()
+    {
+        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        
+        if (Physics.Raycast(ray, out RaycastHit hit, 100f, groundLayer))
+        {
+            return hit.point;
+        }
+
+        return Vector3.zero; 
     }
 }

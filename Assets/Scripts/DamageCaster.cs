@@ -8,8 +8,9 @@ public class DamageCaster : MonoBehaviour
 {
     [SerializeField] private bool isSingleTarget;
     [SerializeField] private bool isRadialAttack;
+    [SerializeField] private bool isFalloffAttack;
     private float attackDamage;
-    private float nuckbackForce;
+    private float knockbackForce;
     private bool isCasting;
     private HashSet<Collider> alreadyHitTargets = new HashSet<Collider>();
     private Vector3 pushDirection;
@@ -21,7 +22,7 @@ public class DamageCaster : MonoBehaviour
     {
         pushDirection = transform.forward;
         attackDamage = damage;
-        nuckbackForce = force;
+        knockbackForce = force;
         targetLayer = layer;
         gameObject.SetActive(true);
 
@@ -78,7 +79,7 @@ public class DamageCaster : MonoBehaviour
         {
             if (!alreadyHitTargets.Contains(sortedHits[0]))
             {
-                ApplyDamage(sortedHits[0]);
+                ApplyDamage(sortedHits[0], attackDamage, knockbackForce);
                 alreadyHitTargets.Add(sortedHits[0]);
                 isCasting = false;
             }
@@ -89,7 +90,7 @@ public class DamageCaster : MonoBehaviour
             {
                 if (!alreadyHitTargets.Contains(hit))
                 {
-                    ApplyDamage(hit);
+                    ApplyDamage(hit, attackDamage, knockbackForce);
                     alreadyHitTargets.Add(hit);
                 }
             }
@@ -123,13 +124,22 @@ public class DamageCaster : MonoBehaviour
         {
             if (!alreadyHitTargets.Contains(hit))
             {
-                ApplyDamage(hit);
+                float damageDistance = Vector3.Distance(transform.position, hit.transform.position);
+                float damageRatio = 1f;
+                
+                if (isFalloffAttack)
+                {
+                    float maxRange = capsule.bounds.extents.magnitude;
+                    damageRatio = 1f - Mathf.Clamp01(damageDistance / maxRange);
+                }
+                
+                ApplyDamage(hit, attackDamage * damageRatio, knockbackForce);
                 alreadyHitTargets.Add(hit);
             }
         }
     }
 
-    private void ApplyDamage(Collider collider)
+    private void ApplyDamage(Collider collider, float attackDamage, float knockbackForce)
     {
         IDamageable target = collider.GetComponent<IDamageable>();
 
@@ -142,7 +152,7 @@ public class DamageCaster : MonoBehaviour
 
             pushDirection.y = 0;
 
-            target.OnDamage(pushDirection, attackDamage, nuckbackForce);
+            target.OnDamage(pushDirection, attackDamage, knockbackForce);
         }
     }
 }

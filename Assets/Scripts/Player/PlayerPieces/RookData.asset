@@ -13,22 +13,22 @@ MonoBehaviour:
   m_Name: RookData
   m_EditorClassIdentifier: Assembly-CSharp::ChessPiece
   attackDamage: 5
-  attackDelay: 0
+  attackDelay: 0.1
   attackCooldown: 1
-  attackWindup: 0.05
-  attackKnockbackForce: 10
+  attackWindup: 0.1
+  attackKnockbackForce: 30
   attackDashForce: 15
   attackDashDuration: 0.1
   attackLength: 1
   attackRange: 1
   skillDamage: 0
-  skillDelay: 0
-  skillCooldown: 0
-  skillWindup: 0
+  skillDelay: 0.3
+  skillCooldown: 3
+  skillWindup: 0.1
   skillKnockbackForce: 0
   skillDashForce: 0
-  skillDashDuration: 0
-  skillLength: 0
+  skillDashDuration: 5
+  skillLength: 7
   skillRange: 0
   moveSpeed: 4
   promotionCooldown: 5

@@ -22,12 +22,12 @@ MonoBehaviour:
   attackLength: 0
   attackRange: 0.5
   skillDamage: 20
-  skillDelay: 7
-  skillCooldown: 10
-  skillWindup: 0.5
-  skillKnockbackForce: 0
+  skillDelay: 0.1
+  skillCooldown: 7
+  skillWindup: 0.3
+  skillKnockbackForce: 20
   skillDashForce: 0
-  skillDashDuration: 0
+  skillDashDuration: 0.1
   skillLength: 0
   skillRange: 0
   moveSpeed: 6

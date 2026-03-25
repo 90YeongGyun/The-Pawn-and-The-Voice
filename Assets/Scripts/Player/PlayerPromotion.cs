@@ -91,4 +91,9 @@ public class PlayerPromotion : MonoBehaviour
 
         playerController.SetChessPiece(currentChessPieceAction, currentChessPieceData, pieceState);
     }
+
+    public void SacrificeCurrentPiece()
+    {
+        promotionDuration = 0f;
+    }
 }

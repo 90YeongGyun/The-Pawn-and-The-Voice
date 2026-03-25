@@ -4,20 +4,24 @@ using UnityEngine.AI;
 
 public class EnemyController : MonoBehaviour, IDamageable
 {
-    [SerializeField] private float healthPoint = 30;
+    [SerializeField] private float maxHealthPoint = 30;
     [SerializeField] private float chaseRange = 10f;
     [SerializeField] private float attackRange = 2f;
-    [SerializeField] private GameObject damagedZone;
     [SerializeField] private LayerMask targetLayer;
+    private float currentHealthPoint;
     private float sqrChaseRange;
     private float sqrAttackRange;
     private float attackCooldown = 5f;
+    private float targetScanTimer = 0f;
+    private float targetScanInterval = 0.2f;
     public EnemyMovement enemyMovement { get; private set; }
     public CharacterController enemyCharacterController { get; private set; }
     public IEnemyAction enemyAction { get; private set; }
     public NavMeshAgent enemyNavAgent { get; private set; }
+    public EnemyHealthBar enemyHealthBar { get; private set; }
     public EnemyState currentState = EnemyState.Idle;
     public Transform playerTarget;
+    private Transform currentTarget;
 
     private void Awake()
     {
@@ -25,6 +29,7 @@ public class EnemyController : MonoBehaviour, IDamageable
         enemyCharacterController = GetComponent<CharacterController>();
         enemyNavAgent = GetComponent<NavMeshAgent>();
         enemyAction = GetComponent<IEnemyAction>();
+        enemyHealthBar = GetComponent<EnemyHealthBar>();
 
         enemyMovement.Initialize(this);
         enemyAction.Initialize(this);
@@ -34,10 +39,24 @@ public class EnemyController : MonoBehaviour, IDamageable
     {
         sqrChaseRange = chaseRange * chaseRange;
         sqrAttackRange = attackRange * attackRange;
+        currentTarget = playerTarget;
+        currentHealthPoint = maxHealthPoint;
     }
 
     private void Update()
     {
+        targetScanTimer -= Time.deltaTime;
+        if (targetScanTimer <= 0)
+        {
+            FindBestTarget();
+            targetScanTimer = targetScanInterval;
+        }
+
+        if (currentTarget == null) 
+        {
+            currentTarget = playerTarget;
+        }
+
         attackCooldown -= Time.deltaTime;
         switch (currentState)
         {
@@ -56,10 +75,26 @@ public class EnemyController : MonoBehaviour, IDamageable
         }
     }
 
+    private void FindBestTarget()
+    {
+        Collider[] hitColliders = Physics.OverlapSphere(transform.position, chaseRange, targetLayer);
+
+        Transform bestTarget = playerTarget;
+
+        foreach (var hitCollider in hitColliders)
+        {
+            if (hitCollider.CompareTag("Decoy"))
+            {
+                bestTarget = hitCollider.transform;
+            }
+        }
+
+        currentTarget = bestTarget;
+    }
+
     private void UpdateIdle()
     {
-        // 최적화: Distance 대신 sqrMagnitude 사용
-        float sqrDistance = (playerTarget.position - transform.position).sqrMagnitude;
+        float sqrDistance = (currentTarget.position - transform.position).sqrMagnitude;
         
         if (sqrDistance <= sqrChaseRange)
         {
@@ -69,7 +104,7 @@ public class EnemyController : MonoBehaviour, IDamageable
 
     private void UpdateChase()
     {
-        float sqrDistance = (playerTarget.position - transform.position).sqrMagnitude;
+        float sqrDistance = (currentTarget.position - transform.position).sqrMagnitude;
 
         if (sqrDistance <= sqrAttackRange)
         {
@@ -92,7 +127,7 @@ public class EnemyController : MonoBehaviour, IDamageable
             if (enemyNavAgent.enabled)
             {
                 enemyNavAgent.isStopped = false;
-                enemyNavAgent.SetDestination(playerTarget.position);
+                enemyNavAgent.SetDestination(currentTarget.position);
             }
         }
     }
@@ -101,7 +136,7 @@ public class EnemyController : MonoBehaviour, IDamageable
     {
         if (attackCooldown <= 0)
         {
-            Vector3 attackDirection = (playerTarget.transform.position - transform.position).normalized;
+            Vector3 attackDirection = (currentTarget.transform.position - transform.position).normalized;
             attackDirection.y = 0;
             transform.rotation = Quaternion.LookRotation(attackDirection);
 
@@ -136,26 +171,18 @@ public class EnemyController : MonoBehaviour, IDamageable
 
     public void OnDamage(Vector3 pushDirection, float attackDamage, float knockbackForce)
     {
-        healthPoint -= attackDamage;
-        Debug.Log($"{healthPoint} is remained");
+        currentHealthPoint -= attackDamage;
 
         currentState = EnemyState.Hit;
-
-        StartCoroutine(DShowDamaged());
-        if (healthPoint <= 0)
+        enemyHealthBar.UpdateHealthBar(currentHealthPoint, maxHealthPoint);
+        
+        if (currentHealthPoint <= 0)
         {
             Die();
             return;
         }
 
         enemyMovement.AddImpact(pushDirection, knockbackForce, 10f);
-    }
-
-    IEnumerator DShowDamaged()
-    {
-        damagedZone.SetActive(true);
-        yield return new WaitForSeconds(0.5f);
-        damagedZone.SetActive(false);
     }
 
     private void Die()

@@ -30,54 +30,60 @@ public class BishopAction : MonoBehaviour, IPieceAction
 
     public void ExcuteAttack(LayerMask targetLayer, Action onAttackStart, Action onAttackEnd)
     {
-        StartCoroutine(AttackDelay(onAttackStart, onAttackEnd));
-        StartCoroutine(AttackRoutine(targetLayer));
+        StartCoroutine(AttackRoutine(targetLayer, onAttackStart, onAttackEnd));
     }
     public void ExcuteSkill(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
-        StartCoroutine(SkillDelay(onSkillStart, onSkillEnd));
-        StartCoroutine(SkillRoutine(targetLayer));
+        StartCoroutine(SkillRoutine(targetLayer, onSkillStart, onSkillEnd));
     }
 
-    private IEnumerator AttackDelay(Action onAttackStart, Action onAttackEnd)
+    private IEnumerator AttackRoutine(LayerMask targetLayer, Action onAttackStart, Action onAttackEnd)
     {
         onAttackStart?.Invoke();
-        yield return new WaitForSeconds(pieceData.attackCooldown);
-        onAttackEnd?.Invoke();
-    }
-    
-    private IEnumerator SkillDelay(Action onSkillStart, Action onSkillEnd)
-    {
-        onSkillStart?.Invoke();
-        yield return new WaitForSeconds(pieceData.skillDelay);
-        onSkillEnd?.Invoke();
-    }
-
-    private IEnumerator AttackRoutine(LayerMask targetLayer)
-    {
         yield return new WaitForSeconds(pieceData.attackWindup);
         playerController.playerMovement.AddImpact(transform.forward, pieceData.attackDashForce, 10f);
         attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce);
-        yield return new WaitForSeconds(0.1f);
+        yield return new WaitForSeconds(pieceData.attackDashDuration);
         attackZone.DisableCaster();
+
+        yield return new WaitForSeconds(pieceData.attackDelay);
+        onAttackEnd?.Invoke();
     }
     
-    private IEnumerator SkillRoutine(LayerMask targetLayer)
+    private IEnumerator SkillRoutine(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
+        onSkillStart?.Invoke();
+        yield return new WaitUntil(() => playerController.playerInput.mouseLeftClick || playerController.playerInput.mouseRightClick);
+
         int remainedShot = 5;
 
         while (remainedShot > 0 && playerController.playerState == PlayerController.PlayerState.AimingSkill)
         {
-            yield return new WaitUntil(() => playerController.playerInput.mouseLeftClick);
+            yield return new WaitUntil(() => playerController.playerInput.mouseLeftClick || playerController.playerInput.mouseRightClick);
+
+            if (playerController.playerInput.mouseRightClick)
+            {
+                Debug.Log("스킬 취소!");
+                break;
+            }
 
             remainedShot--;
+
+            returnSkillState = PlayerController.PlayerState.Skill;
+
+            onSkillStart?.Invoke();
 
             yield return new WaitForSeconds(pieceData.skillWindup);
             playerController.playerMovement.AddImpact(transform.forward, pieceData.skillDashForce, 10f);
             skillZone.EnableCaster(targetLayer, pieceData.skillDamage, pieceData.skillKnockbackForce);
-            yield return new WaitForSeconds(0.1f);
+            yield return new WaitForSeconds(pieceData.skillDashDuration);
             skillZone.DisableCaster();
-            yield return new WaitForSeconds(0.2f); 
+            yield return new WaitForSeconds(pieceData.skillDelay);
+
+            returnSkillState = PlayerController.PlayerState.AimingSkill;
+            onSkillStart?.Invoke();
         }
+
+        onSkillEnd?.Invoke();
     }
 }

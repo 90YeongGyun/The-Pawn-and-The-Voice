@@ -30,13 +30,11 @@ public class PawnAction : MonoBehaviour, IPieceAction
 
     public void ExcuteAttack(LayerMask targetLayer, Action onAttackStart, Action onAttackEnd)
     {
-        StartCoroutine(AttackDelay(onAttackStart, onAttackEnd));
-        StartCoroutine(AttackRoutine(targetLayer));
+        StartCoroutine(AttackRoutine(targetLayer, onAttackStart, onAttackEnd));
     }
     public void ExcuteSkill(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
-        StartCoroutine(SkillDelay(onSkillStart, onSkillEnd));
-        StartCoroutine(SkillRoutine(targetLayer));
+        StartCoroutine(SkillRoutine(targetLayer, onSkillStart, onSkillEnd));
     }
 
     private void ClearOverlapArea(LayerMask targetLayer)
@@ -68,38 +66,33 @@ public class PawnAction : MonoBehaviour, IPieceAction
         }
     }
 
-    private IEnumerator AttackDelay(Action onAttackStart, Action onAttackEnd)
+    private IEnumerator AttackRoutine(LayerMask targetLayer, Action onAttackStart, Action onAttackEnd)
     {
         onAttackStart?.Invoke();
-        yield return new WaitForSeconds(pieceData.attackCooldown);
-        onAttackEnd?.Invoke();
-    }
-
-    private IEnumerator AttackRoutine(LayerMask targetLayer)
-    {
         yield return new WaitForSeconds(pieceData.attackWindup);
         playerController.playerMovement.AddImpact(transform.forward, pieceData.attackDashForce, 10f);
         attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce);
-        yield return new WaitForSeconds(0.1f);
+        yield return new WaitForSeconds(pieceData.attackDashDuration);
         attackZone.DisableCaster();
-    }
 
-    private IEnumerator SkillDelay(Action onSkillStart, Action onSkillEnd)
+        yield return new WaitForSeconds(pieceData.attackDelay);
+        onAttackEnd?.Invoke();
+    }
+    private IEnumerator SkillRoutine(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
         onSkillStart?.Invoke();
-        yield return new WaitForSeconds(0.6f);
-        onSkillEnd?.Invoke();
-    }
 
-    private IEnumerator SkillRoutine(LayerMask targetLayer)
-    {
-        yield return new WaitForSeconds(pieceData.attackWindup);
+        yield return new WaitForSeconds(pieceData.skillWindup);
         transform.root.gameObject.layer = LayerMask.NameToLayer("GhostPlayer");
-        playerController.playerMovement.AddImpact(transform.forward, 75f, 10f);
-        skillZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce);
-        yield return new WaitForSeconds(0.2f);
+        playerController.playerMovement.AddImpact(transform.forward, pieceData.skillDashForce, 10f);
+        skillZone.EnableCaster(targetLayer, pieceData.skillDamage, pieceData.skillKnockbackForce);
+        yield return new WaitForSeconds(pieceData.skillDashDuration);
         skillZone.DisableCaster();
         ClearOverlapArea(targetLayer);
         transform.root.gameObject.layer = LayerMask.NameToLayer("Player");
+
+        yield return new WaitForSeconds(pieceData.skillDelay);
+        onSkillEnd?.Invoke();
+
     }
 }

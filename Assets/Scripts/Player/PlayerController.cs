@@ -1,7 +1,10 @@
 using UnityEngine;
+using System.Collections;
 
-public class PlayerController : MonoBehaviour
+public class PlayerController : MonoBehaviour, IDamageable
 {
+    [SerializeField] private float healthPoint;
+    [SerializeField] private GameObject damagedZone;
     public PlayerInput playerInput { get; private set; }
     public PlayerMovement playerMovement { get; private set; }
     public PlayerAction playerAction { get; private set; }
@@ -46,6 +49,32 @@ public class PlayerController : MonoBehaviour
     {
         return playerState = state;
     }
+    
+    public void OnDamage(Vector3 pushDirection, float attackDamage, float knockbackForce)
+    {
+        healthPoint -= attackDamage;
+        Debug.Log($"{healthPoint} is remained");
+
+        playerState = PlayerState.Hit;
+
+        StartCoroutine(DShowDamaged());
+        if (healthPoint <= 0)
+        {
+            Debug.Log("Die!");
+            return;
+        }
+
+        playerMovement.AddImpact(pushDirection, knockbackForce, 10f);
+
+    }
+
+    private IEnumerator DShowDamaged()
+    {
+        damagedZone.SetActive(true);
+        yield return new WaitForSeconds(0.5f);
+        damagedZone.SetActive(false);
+        playerState = PlayerState.Idle;
+    }
 
     public enum PlayerState
     {
@@ -53,7 +82,7 @@ public class PlayerController : MonoBehaviour
         Attack,
         Skill,
         AimingSkill,
-        Damaged
+        Hit
     }
 
     public enum PieceState

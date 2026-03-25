@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: PawnData
   m_EditorClassIdentifier: Assembly-CSharp::ChessPiece
   attackDamage: 5
-  attackDelay: 0
+  attackDelay: 0.1
   attackCooldown: 0.7
   attackWindup: 0.1
   attackKnockbackForce: 10
@@ -21,13 +21,13 @@ MonoBehaviour:
   attackDashDuration: 0.1
   attackLength: 1
   attackRange: 1
-  skillDamage: 0
-  skillDelay: 0
+  skillDamage: 10
+  skillDelay: 0.1
   skillCooldown: 4
-  skillWindup: 0
-  skillKnockbackForce: 0
-  skillDashForce: 0
-  skillDashDuration: 0
+  skillWindup: 0.2
+  skillKnockbackForce: 4
+  skillDashForce: 50
+  skillDashDuration: 0.4
   skillLength: 0
   skillRange: 0
   moveSpeed: 5
