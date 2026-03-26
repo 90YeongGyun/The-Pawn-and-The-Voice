@@ -12,6 +12,7 @@ public class PlayerPromotion : MonoBehaviour
     private int currentPieceIndex = 0;
     private int targetPieceIndex = 0;
     private float promotionDuration = 0f;
+    private float[] currentPromotionCooldowns = new float[6];
     private float[] promotionCooldowns = new float[6];
 
     public void Initialize(PlayerController pc)
@@ -21,6 +22,10 @@ public class PlayerPromotion : MonoBehaviour
 
     private void Start()
     {
+        for (int i = 0; i < promotionCooldowns.Length; i++)
+        {
+            promotionCooldowns[i] = playerChessPieceDatas[i].promotionCooldown;
+        }
         Promote(0);
     }
 
@@ -33,7 +38,7 @@ public class PlayerPromotion : MonoBehaviour
         {
             Promote(0);
         }
-        else if (targetPieceIndex > 0 && promotionCooldowns[targetPieceIndex] <= 0 && currentPieceIndex != targetPieceIndex && playerController.playerState == PlayerController.PlayerState.Idle)
+        else if (targetPieceIndex > 0 && currentPromotionCooldowns[targetPieceIndex] <= 0 && currentPieceIndex != targetPieceIndex && playerController.playerState == PlayerController.PlayerState.Idle)
         {
             Debug.Log($"From {currentPieceIndex} to {targetPieceIndex} Promotion!");
             Promote(targetPieceIndex);
@@ -42,11 +47,14 @@ public class PlayerPromotion : MonoBehaviour
 
     private void ManageTime()
     {
-        for (int i = 0; i < promotionCooldowns.Length; i++)
+        for (int i = 0; i < currentPromotionCooldowns.Length; i++)
         {
-            promotionCooldowns[i] -= Time.deltaTime;
+            currentPromotionCooldowns[i] -= Time.deltaTime;
+            playerController.playerPromotionBar.UpdateCooldownBar(currentPromotionCooldowns, promotionCooldowns);
         }
+
         promotionDuration -= Time.deltaTime;
+        playerController.playerPromotionBar.UpdateDurationBar(promotionDuration, currentChessPieceData.promotionDuration);
     }
 
     private void Promote(int targetPieceIndex)
@@ -58,7 +66,7 @@ public class PlayerPromotion : MonoBehaviour
 
         currentPieceIndex = targetPieceIndex;
 
-        promotionCooldowns[currentPieceIndex] = playerChessPieceDatas[currentPieceIndex].promotionCooldown;
+        currentPromotionCooldowns[currentPieceIndex] = playerChessPieceDatas[currentPieceIndex].promotionCooldown;
         promotionDuration = playerChessPieceDatas[currentPieceIndex].promotionDuration;
 
         currentChessPieceData = playerChessPieceDatas[currentPieceIndex];

@@ -13,6 +13,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     public PlayerState playerState { get; private set; }
     public PieceState playerPieceState { get; private set; }
     public IPieceAction playerChessPieceAction { get; private set; }
+    public PlayerPromotionBar playerPromotionBar { get; private set; }
 
     private void Awake()
     {
@@ -21,11 +22,13 @@ public class PlayerController : MonoBehaviour, IDamageable
         playerMovement = GetComponent<PlayerMovement>();
         playerAction = GetComponent<PlayerAction>();
         playerPromotion = GetComponent<PlayerPromotion>();
+        playerPromotionBar = GetComponent<PlayerPromotionBar>();
 
         playerInput.Initialize(this);
         playerMovement.Initialize(this);
         playerAction.Initialize(this);
         playerPromotion.Initialize(this);
+        playerPromotionBar.Initialize(this);
     }
 
     private void Start()

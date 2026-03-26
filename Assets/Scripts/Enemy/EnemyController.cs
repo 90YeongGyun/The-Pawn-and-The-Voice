@@ -4,14 +4,21 @@ using UnityEngine.AI;
 
 public class EnemyController : MonoBehaviour, IDamageable
 {
+    [Header("Stats")]
     [SerializeField] private float maxHealthPoint = 30;
     [SerializeField] private float chaseRange = 10f;
     [SerializeField] private float attackRange = 2f;
+
+    [SerializeField] private float minRange = 0f;
+    [SerializeField] private LayerMask obstacleLayer;
+
+    [Header("Combat Stats")]
     [SerializeField] private LayerMask targetLayer;
     private float currentHealthPoint;
+    private float sqrMinRange;
     private float sqrChaseRange;
     private float sqrAttackRange;
-    private float attackCooldown = 5f;
+    private float attackCooldown = 3f;
     private float targetScanTimer = 0f;
     private float targetScanInterval = 0.2f;
     public EnemyMovement enemyMovement { get; private set; }
@@ -39,6 +46,7 @@ public class EnemyController : MonoBehaviour, IDamageable
     {
         sqrChaseRange = chaseRange * chaseRange;
         sqrAttackRange = attackRange * attackRange;
+        sqrMinRange = minRange * minRange;
         currentTarget = playerTarget;
         currentHealthPoint = maxHealthPoint;
     }
@@ -58,6 +66,7 @@ public class EnemyController : MonoBehaviour, IDamageable
         }
 
         attackCooldown -= Time.deltaTime;
+
         switch (currentState)
         {
             case EnemyState.Idle:
@@ -106,20 +115,60 @@ public class EnemyController : MonoBehaviour, IDamageable
     {
         float sqrDistance = (currentTarget.position - transform.position).sqrMagnitude;
 
-        if (sqrDistance <= sqrAttackRange)
+        if (sqrDistance > sqrChaseRange)
         {
             if (enemyNavAgent.enabled)
             {
                 enemyNavAgent.isStopped = true; 
-                currentState = EnemyState.Attack;
+                currentState = EnemyState.Idle;
             }
         }
-        else if (sqrDistance > sqrChaseRange)
+        else if (sqrDistance < sqrMinRange)
         {
             if (enemyNavAgent.enabled)
             {
-                enemyNavAgent.isStopped = true;
-                currentState = EnemyState.Idle;
+                enemyNavAgent.isStopped = false;
+                Vector3 fleeDirection = (transform.position - currentTarget.position).normalized;
+                Vector3 fleeTarget = transform.position + fleeDirection * 2f;
+                enemyNavAgent.SetDestination(fleeTarget);
+            }
+        }
+        else if (sqrDistance <= sqrAttackRange)
+        {
+            Vector3 directionToTarget = (currentTarget.position - transform.position).normalized;
+            float distanceToTarget = Mathf.Sqrt(sqrDistance);
+
+            Vector3 rayOrigin = transform.position + Vector3.up * 1f;
+
+            if(!Physics.Raycast(rayOrigin, directionToTarget, distanceToTarget, obstacleLayer))
+            {
+                if (attackCooldown <= 0)
+                {
+                    if (enemyNavAgent.enabled) 
+                    {
+                        enemyNavAgent.isStopped = true;
+                    }
+                    currentState = EnemyState.Attack;
+                }
+                else
+                {
+                    if (enemyNavAgent.enabled)
+                    {
+                        enemyNavAgent.isStopped = true;
+                    }
+
+                    Vector3 lookDirection = directionToTarget;
+                    lookDirection.y = 0;
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(lookDirection), Time.deltaTime * 5f);
+                }
+            }
+            else
+            {
+                if (enemyNavAgent.enabled)
+                {
+                    enemyNavAgent.isStopped = false;
+                    enemyNavAgent.SetDestination(currentTarget.position);
+                }
             }
         }
         else
@@ -140,22 +189,18 @@ public class EnemyController : MonoBehaviour, IDamageable
             attackDirection.y = 0;
             transform.rotation = Quaternion.LookRotation(attackDirection);
 
-            enemyAction.ExcuteAttack
-            (
-                targetLayer,
-                onAttackStart: () =>
-                    {
-                    },
-                onAttackEnd: () =>
-                    {
-                        currentState = EnemyState.Chase;
-                    }
-            );
-            Debug.Log("Enemy attacked!");
-
             attackCooldown = 5f;
+
+                enemyAction.ExcuteAttack
+                (
+                    targetLayer,
+                    onAttackStart: () =>{   },
+                    onAttackEnd: () =>
+                        {
+                            currentState = EnemyState.Chase;
+                        }
+                );
         }
-        currentState = EnemyState.Chase;
     }
 
     private void UpdateHit()

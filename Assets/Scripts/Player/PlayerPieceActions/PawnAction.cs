@@ -93,6 +93,5 @@ public class PawnAction : MonoBehaviour, IPieceAction
 
         yield return new WaitForSeconds(pieceData.skillDelay);
         onSkillEnd?.Invoke();
-
     }
 }

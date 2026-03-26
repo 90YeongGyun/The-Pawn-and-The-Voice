@@ -6,7 +6,6 @@ public class RookAction : MonoBehaviour, IPieceAction
 {
     [SerializeField] private PlayerChessPieceData pieceData;
     [SerializeField] private DamageCaster attackZone;
-    [SerializeField] private DamageCaster skillZone;
     [SerializeField] private LayerMask groundLayer;
     [SerializeField] private GameObject mirageRookPrefab;
     private GameObject activeMirageRook = null;

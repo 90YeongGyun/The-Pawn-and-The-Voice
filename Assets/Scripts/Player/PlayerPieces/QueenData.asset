@@ -17,9 +17,9 @@ MonoBehaviour:
   attackCooldown: 1
   attackWindup: 0.2
   attackKnockbackForce: 10
-  attackDashForce: 15
+  attackDashForce: 0
   attackDashDuration: 0.1
-  attackLength: 1
+  attackLength: 10
   attackRange: 1
   skillDamage: 50
   skillDelay: 0.3
@@ -31,5 +31,5 @@ MonoBehaviour:
   skillLength: 0
   skillRange: 0
   moveSpeed: 8
-  promotionCooldown: 5
-  promotionDuration: 5
+  promotionCooldown: 32
+  promotionDuration: 8

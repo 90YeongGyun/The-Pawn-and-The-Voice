@@ -31,5 +31,5 @@ MonoBehaviour:
   skillLength: 0
   skillRange: 0
   moveSpeed: 6
-  promotionCooldown: 5
-  promotionDuration: 5
+  promotionCooldown: 28
+  promotionDuration: 7

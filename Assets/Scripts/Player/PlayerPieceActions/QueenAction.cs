@@ -5,15 +5,12 @@ using UnityEngine;
 public class QueenAction : MonoBehaviour, IPieceAction
 {
     [SerializeField] private PlayerChessPieceData pieceData;
-    [SerializeField] private DamageCaster attackZone;
+    [SerializeField] private GameObject attackZone;
     [SerializeField] private DamageCaster skillZone;
+    [SerializeField] private LayerMask groundLayer;
+    private GameObject currentAttackZone = null;
     private PlayerController.PlayerState returnSkillState = PlayerController.PlayerState.Skill;
     private PlayerController playerController;
-
-    private void Awake()
-    {
-        attackZone.DisableCaster();
-    }
 
     public void Initialize(PlayerController pc)
     {
@@ -40,14 +37,37 @@ public class QueenAction : MonoBehaviour, IPieceAction
     {
         onAttackStart?.Invoke();
         
-        yield return new WaitForSeconds(pieceData.attackWindup);
-        playerController.playerMovement.AddImpact(transform.forward, pieceData.attackDashForce, 10f);
-        attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce);
-        yield return new WaitForSeconds(pieceData.attackDashDuration);
-        attackZone.DisableCaster();
+        Vector3 mouseTargetPosition = GetMouseFloorPosition();
+        Vector3 finalPosition = playerController.transform.position;
 
-        yield return new WaitForSeconds(pieceData.attackDelay);
+        if (mouseTargetPosition != Vector3.zero)
+        {
+            Vector3 startPosition = playerController.transform.position;
+
+            Vector3 startFlatPosition = new Vector3(startPosition.x, 0, startPosition.z);
+            Vector3 targetFlatPosition = new Vector3(mouseTargetPosition.x, 0, mouseTargetPosition.z);
+
+            Vector3 offset = targetFlatPosition - startFlatPosition;
+
+            offset = Vector3.ClampMagnitude(offset, pieceData.attackLength);
+
+            finalPosition = new Vector3(startPosition.x + offset.x, 1f, startPosition.z + offset.z);
+        }
+
         onAttackEnd?.Invoke();
+
+        yield return new WaitForSeconds(pieceData.attackWindup);
+
+        if (currentAttackZone != null)
+        {
+            Destroy(currentAttackZone);
+        }
+
+        currentAttackZone = Instantiate(attackZone, finalPosition, Quaternion.identity);
+        DamageCaster currentAttackDamageCaster = currentAttackZone.GetComponent<DamageCaster>();
+        currentAttackDamageCaster.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce);
+
+        Destroy(currentAttackZone, pieceData.attackDashDuration); 
     }
 
     private IEnumerator SkillRoutine(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
@@ -63,5 +83,17 @@ public class QueenAction : MonoBehaviour, IPieceAction
         playerController.playerPromotion.SacrificeCurrentPiece();
         yield return new WaitForSeconds(pieceData.skillDelay);
         onSkillEnd?.Invoke();
+    }
+
+    private Vector3 GetMouseFloorPosition()
+    {
+        Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
+        
+        if (Physics.Raycast(ray, out RaycastHit hit, 100f, groundLayer))
+        {
+            return hit.point;
+        }
+
+        return Vector3.zero; 
     }
 }
