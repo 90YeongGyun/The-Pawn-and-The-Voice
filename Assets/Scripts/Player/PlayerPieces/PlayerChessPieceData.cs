@@ -13,6 +13,7 @@ public class PlayerChessPieceData : ScriptableObject
     public float attackDashDuration;
     public float attackLength;
     public float attackRange;
+    public float attackStunTime;
 
     [Header("SKill Stat")]
     public float skillDamage;
@@ -24,6 +25,20 @@ public class PlayerChessPieceData : ScriptableObject
     public float skillDashDuration;
     public float skillLength;
     public float skillRange;
+    public float skillStunTime;
+    
+    [Header("EnhancedSkill Stat")]
+    public float enhancedSkillDamage;
+    public float enhancedSkillDelay;
+    public float enhancedSkillCooldown;
+    public float enhancedSkillWindup;
+    public float enhancedSkillKnockbackForce;
+    public float enhancedSkillDashForce;
+    public float enhancedSkillDashDuration;
+    public float enhancedSkillLength;
+    public float enhancedSkillRange;
+    public float enhancedSkillStunTime;
+    public bool isEnhancedSkillEnable;
 
     [Header("Movement Stat")]
     public float moveSpeed;

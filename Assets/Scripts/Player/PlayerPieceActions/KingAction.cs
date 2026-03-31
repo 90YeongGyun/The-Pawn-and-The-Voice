@@ -48,7 +48,7 @@ public class KingAction : MonoBehaviour, IPieceAction
     {
         yield return new WaitForSeconds(pieceData.attackWindup);
         playerController.playerMovement.AddImpact(transform.forward, pieceData.attackDashForce, 10f);
-        attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce);
+        attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce, pieceData.attackStunTime);
         yield return new WaitForSeconds(0.1f);
         attackZone.DisableCaster();
     }

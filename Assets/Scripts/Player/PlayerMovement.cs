@@ -70,8 +70,10 @@ public class PlayerMovement : MonoBehaviour
     {
         while (velocity.magnitude > 0.2f)
         {
-            playerController.playerCharacterController.Move(velocity * Time.deltaTime);
-
+            if (playerController.enabled)
+            {
+                playerController.playerCharacterController.Move(velocity * Time.deltaTime);
+            }
             velocity = Vector3.Lerp(velocity, Vector3.zero, drag * Time.deltaTime);
 
             yield return null;

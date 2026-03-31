@@ -7,8 +7,11 @@ public class PawnAction : MonoBehaviour, IPieceAction
     [SerializeField] private PlayerChessPieceData pieceData;
     [SerializeField] private DamageCaster attackZone;
     [SerializeField] private DamageCaster skillZone;
+    [SerializeField] private GameObject enhancedSkillZone;
     private PlayerController.PlayerState returnSkillState = PlayerController.PlayerState.Skill;
     private PlayerController playerController;
+    private GameObject currentPawnDecoy = null;
+    private PlayerPawnDecoy currentPlayerPawnDecoy;
 
     private void Awake()
     {
@@ -34,7 +37,14 @@ public class PawnAction : MonoBehaviour, IPieceAction
     }
     public void ExcuteSkill(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
-        StartCoroutine(SkillRoutine(targetLayer, onSkillStart, onSkillEnd));
+        if (pieceData.isEnhancedSkillEnable)
+        {
+            StartCoroutine(EnhancedSkillRoutine(targetLayer, onSkillStart, onSkillEnd));
+        }
+        else
+        {
+            StartCoroutine(SkillRoutine(targetLayer, onSkillStart, onSkillEnd));
+        } 
     }
 
     private void ClearOverlapArea(LayerMask targetLayer)
@@ -71,7 +81,7 @@ public class PawnAction : MonoBehaviour, IPieceAction
         onAttackStart?.Invoke();
         yield return new WaitForSeconds(pieceData.attackWindup);
         playerController.playerMovement.AddImpact(transform.forward, pieceData.attackDashForce, 10f);
-        attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce);
+        attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce, pieceData.attackStunTime);
         yield return new WaitForSeconds(pieceData.attackDashDuration);
         attackZone.DisableCaster();
 
@@ -85,7 +95,7 @@ public class PawnAction : MonoBehaviour, IPieceAction
         yield return new WaitForSeconds(pieceData.skillWindup);
         transform.root.gameObject.layer = LayerMask.NameToLayer("GhostPlayer");
         playerController.playerMovement.AddImpact(transform.forward, pieceData.skillDashForce, 10f);
-        skillZone.EnableCaster(targetLayer, pieceData.skillDamage, pieceData.skillKnockbackForce);
+        skillZone.EnableCaster(targetLayer, pieceData.skillDamage, pieceData.skillKnockbackForce, pieceData.skillStunTime);
         yield return new WaitForSeconds(pieceData.skillDashDuration);
         skillZone.DisableCaster();
         ClearOverlapArea(targetLayer);
@@ -93,5 +103,33 @@ public class PawnAction : MonoBehaviour, IPieceAction
 
         yield return new WaitForSeconds(pieceData.skillDelay);
         onSkillEnd?.Invoke();
+    }
+
+    private IEnumerator EnhancedSkillRoutine(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
+    {
+        onSkillStart?.Invoke();
+
+        yield return new WaitForSeconds(pieceData.skillWindup);
+
+        if (currentPawnDecoy != null)
+        {
+            Destroy(currentPawnDecoy);
+        }
+        currentPawnDecoy = Instantiate(enhancedSkillZone, transform.position, transform.rotation);
+        currentPlayerPawnDecoy = currentPawnDecoy.GetComponent<PlayerPawnDecoy>();
+
+        transform.root.gameObject.layer = LayerMask.NameToLayer("GhostPlayer");
+        playerController.playerMovement.AddImpact(transform.forward, pieceData.skillDashForce, 10f);
+        skillZone.EnableCaster(targetLayer, pieceData.skillDamage, pieceData.skillKnockbackForce, pieceData.skillStunTime);
+        yield return new WaitForSeconds(pieceData.skillDashDuration);
+        skillZone.DisableCaster();
+        ClearOverlapArea(targetLayer);
+        transform.root.gameObject.layer = LayerMask.NameToLayer("Player");
+
+        yield return new WaitForSeconds(pieceData.skillDelay);
+        onSkillEnd?.Invoke();
+
+        currentPlayerPawnDecoy.DecoyDash(targetLayer, pieceData.enhancedSkillWindup, pieceData.enhancedSkillDashForce, pieceData.enhancedSkillDamage, pieceData.enhancedSkillKnockbackForce, pieceData.enhancedSkillDashDuration, pieceData.enhancedSkillDelay, pieceData.enhancedSkillStunTime);
+        Destroy(currentPawnDecoy, pieceData.enhancedSkillDelay);
     }
 }

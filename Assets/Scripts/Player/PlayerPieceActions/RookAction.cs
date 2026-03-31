@@ -8,9 +8,12 @@ public class RookAction : MonoBehaviour, IPieceAction
     [SerializeField] private DamageCaster attackZone;
     [SerializeField] private LayerMask groundLayer;
     [SerializeField] private GameObject mirageRookPrefab;
-    private GameObject activeMirageRook = null;
+    private GameObject activeDecoyRook = null;
     private PlayerController.PlayerState returnSkillState = PlayerController.PlayerState.Skill;
     private PlayerController playerController;
+    private float attackGauge = 1f;
+    private float maxAttackGauge = 2f;
+    private float initialAttackGauge = 1f;
 
     private void Awake()
     {
@@ -42,13 +45,22 @@ public class RookAction : MonoBehaviour, IPieceAction
     {
         onAttackStart?.Invoke();
 
+        attackGauge = initialAttackGauge;
+
+        while (playerController.playerInput.mouseLeftClickSustain && attackGauge < maxAttackGauge)
+        {
+            attackGauge += Time.deltaTime;
+            yield return null;
+        }
+
         yield return new WaitForSeconds(pieceData.attackWindup);
-        playerController.playerMovement.AddImpact(transform.forward, pieceData.attackDashForce, 10f);
-        attackZone.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce);
+        playerController.playerMovement.AddImpact(transform.forward, pieceData.attackDashForce * attackGauge, 10f);
+        attackZone.EnableCaster(targetLayer, pieceData.attackDamage * attackGauge, pieceData.attackKnockbackForce * attackGauge, pieceData.attackStunTime);
         yield return new WaitForSeconds(pieceData.attackDashDuration);
         attackZone.DisableCaster();
 
         yield return new WaitForSeconds(pieceData.attackDelay);
+        attackGauge = initialAttackGauge;
         onAttackEnd?.Invoke();
     }
 
@@ -74,15 +86,15 @@ public class RookAction : MonoBehaviour, IPieceAction
             finalPosition = new Vector3(startPosition.x + offset.x, 1f, startPosition.z + offset.z);
         }
 
-        if (activeMirageRook != null)
+        if (activeDecoyRook != null)
         {
-            Destroy(activeMirageRook);
+            Destroy(activeDecoyRook);
         }
 
         yield return new WaitForSeconds(pieceData.skillWindup);
 
-        activeMirageRook = Instantiate(mirageRookPrefab, finalPosition, Quaternion.identity);
-        Destroy(activeMirageRook, pieceData.skillDashDuration);
+        activeDecoyRook = Instantiate(mirageRookPrefab, finalPosition, Quaternion.identity);
+        Destroy(activeDecoyRook, pieceData.skillDashDuration);
 
         onSkillEnd?.Invoke();
     }

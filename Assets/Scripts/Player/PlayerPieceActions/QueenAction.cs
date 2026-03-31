@@ -54,8 +54,6 @@ public class QueenAction : MonoBehaviour, IPieceAction
             finalPosition = new Vector3(startPosition.x + offset.x, 1f, startPosition.z + offset.z);
         }
 
-        onAttackEnd?.Invoke();
-
         yield return new WaitForSeconds(pieceData.attackWindup);
 
         if (currentAttackZone != null)
@@ -65,9 +63,12 @@ public class QueenAction : MonoBehaviour, IPieceAction
 
         currentAttackZone = Instantiate(attackZone, finalPosition, Quaternion.identity);
         DamageCaster currentAttackDamageCaster = currentAttackZone.GetComponent<DamageCaster>();
-        currentAttackDamageCaster.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce);
+        currentAttackDamageCaster.EnableCaster(targetLayer, pieceData.attackDamage, pieceData.attackKnockbackForce, pieceData.attackStunTime);
 
-        Destroy(currentAttackZone, pieceData.attackDashDuration); 
+        Destroy(currentAttackZone, pieceData.attackDashDuration);
+
+        yield return new WaitForSeconds(pieceData.attackDelay);
+        onAttackEnd?.Invoke();
     }
 
     private IEnumerator SkillRoutine(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
@@ -76,7 +77,7 @@ public class QueenAction : MonoBehaviour, IPieceAction
 
         yield return new WaitForSeconds(pieceData.skillWindup);
         playerController.playerMovement.AddImpact(transform.forward, pieceData.skillDashForce, 10f);
-        skillZone.EnableCaster(targetLayer, pieceData.skillDamage, pieceData.skillKnockbackForce);
+        skillZone.EnableCaster(targetLayer, pieceData.skillDamage, pieceData.skillKnockbackForce, pieceData.skillStunTime);
         yield return new WaitForSeconds(pieceData.skillDashDuration);
         skillZone.DisableCaster();
 

@@ -21,6 +21,7 @@ MonoBehaviour:
   attackDashDuration: 0.1
   attackLength: 10
   attackRange: 1
+  attackStunTime: 0.4
   skillDamage: 50
   skillDelay: 0.3
   skillCooldown: 20
@@ -30,6 +31,18 @@ MonoBehaviour:
   skillDashDuration: 0.1
   skillLength: 0
   skillRange: 0
+  skillStunTime: 0.8
+  enhancedSkillDamage: 0
+  enhancedSkillDelay: 0
+  enhancedSkillCooldown: 0
+  enhancedSkillWindup: 0
+  enhancedSkillKnockbackForce: 0
+  enhancedSkillDashForce: 0
+  enhancedSkillDashDuration: 0
+  enhancedSkillLength: 0
+  enhancedSkillRange: 0
+  enhancedSkillStunTime: 0
+  isEnhancedSkillEnable: 0
   moveSpeed: 8
   promotionCooldown: 32
   promotionDuration: 8

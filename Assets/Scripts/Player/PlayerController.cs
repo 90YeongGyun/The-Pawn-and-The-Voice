@@ -14,6 +14,8 @@ public class PlayerController : MonoBehaviour, IDamageable
     public PieceState playerPieceState { get; private set; }
     public IPieceAction playerChessPieceAction { get; private set; }
     public PlayerPromotionBar playerPromotionBar { get; private set; }
+    private PlayerState previousPlayerState;
+    private Coroutine onDamageCoroutine = null;
 
     private void Awake()
     {
@@ -50,33 +52,45 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     public PlayerState SetPlayerState(PlayerState state)
     {
+        previousPlayerState = state;
         return playerState = state;
     }
     
-    public void OnDamage(Vector3 pushDirection, float attackDamage, float knockbackForce)
+    public void OnDamage(Vector3 pushDirection, float attackDamage, float knockbackForce, float stunTime)
     {
         healthPoint -= attackDamage;
         Debug.Log($"{healthPoint} is remained");
 
-        playerState = PlayerState.Hit;
-
-        StartCoroutine(DShowDamaged());
         if (healthPoint <= 0)
         {
             Debug.Log("Die!");
             return;
         }
 
+        if (onDamageCoroutine != null)
+        {
+            StopCoroutine(onDamageCoroutine);
+        }
+
+        onDamageCoroutine = StartCoroutine(StunDelay(stunTime));
+
         playerMovement.AddImpact(pushDirection, knockbackForce, 10f);
 
     }
 
-    private IEnumerator DShowDamaged()
+    private IEnumerator StunDelay(float stunTime)
     {
+        if (playerState != PlayerState.Hit)
+        {
+            previousPlayerState = playerState;
+        }
+
+        playerState = PlayerState.Hit;
         damagedZone.SetActive(true);
-        yield return new WaitForSeconds(0.5f);
+        yield return new WaitForSeconds(stunTime);
         damagedZone.SetActive(false);
-        playerState = PlayerState.Idle;
+
+        playerState = previousPlayerState;
     }
 
     public enum PlayerState

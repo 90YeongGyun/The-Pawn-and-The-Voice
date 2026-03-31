@@ -13,7 +13,7 @@ GameObject:
   - component: {fileID: 7549846010588649106}
   - component: {fileID: 875509185577747492}
   m_Layer: 11
-  m_Name: MirageRook
+  m_Name: PlayerRookDecoy
   m_TagString: Decoy
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -205,20 +205,21 @@ public class EnemyController : MonoBehaviour, IDamageable
 
     private void UpdateHit()
     {
-        StartCoroutine(DDelay());
+        
+    }
+
+    IEnumerator StunDelay(float stunTime)
+    {
+        currentState = EnemyState.Hit;
+        yield return new WaitForSeconds(stunTime);
         currentState = EnemyState.Idle;
     }
 
-    IEnumerator DDelay()
-    {
-        yield return new WaitForSeconds(0.5f);
-    }
-
-    public void OnDamage(Vector3 pushDirection, float attackDamage, float knockbackForce)
+    public void OnDamage(Vector3 pushDirection, float attackDamage, float knockbackForce, float stunTime)
     {
         currentHealthPoint -= attackDamage;
 
-        currentState = EnemyState.Hit;
+        StartCoroutine(StunDelay(stunTime));
         enemyHealthBar.UpdateHealthBar(currentHealthPoint, maxHealthPoint);
         
         if (currentHealthPoint <= 0)
