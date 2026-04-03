@@ -40,8 +40,6 @@ public class EnemyPawnAction : MonoBehaviour, IEnemyAction
         Vector3 top = transform.position + Vector3.up * (enemyController.enemyCharacterController.height - enemyController.enemyCharacterController.radius);
 
         Collider[] overlappedEnemies = Physics.OverlapCapsule(bottom, top, radius, targetLayer);
-        
-        Debug.Log(123);
 
         foreach (var enemyCol in overlappedEnemies)
         {

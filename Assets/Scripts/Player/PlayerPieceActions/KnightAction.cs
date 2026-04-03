@@ -9,8 +9,10 @@ public class KnightAction : MonoBehaviour, IPieceAction
     [SerializeField] private DamageCaster skillZone;
     [SerializeField] private DamageCaster enhancedSkillZone;
     [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private LayerMask obstacleLayer;
     private PlayerController.PlayerState returnSkillState = PlayerController.PlayerState.Skill;
     private PlayerController playerController;
+    public bool IsSkillRecastable => false;
 
     private void Awake()
     {
@@ -37,8 +39,6 @@ public class KnightAction : MonoBehaviour, IPieceAction
         Vector3 top = transform.position + Vector3.up * (playerController.playerCharacterController.height - playerController.playerCharacterController.radius);
 
         Collider[] overlappedEnemies = Physics.OverlapCapsule(bottom, top, radius, targetLayer);
-        
-        Debug.Log(123);
 
         foreach (var enemyCol in overlappedEnemies)
         {
@@ -223,8 +223,15 @@ public class KnightAction : MonoBehaviour, IPieceAction
     {
         Ray ray = Camera.main.ScreenPointToRay(Input.mousePosition);
         
-        if (Physics.Raycast(ray, out RaycastHit hit, 100f, groundLayer))
+        int combinedMask = groundLayer | obstacleLayer;
+        
+        if (Physics.Raycast(ray, out RaycastHit hit, 100f, combinedMask))
         {
+            if ((obstacleLayer.value & (1 << hit.collider.gameObject.layer)) != 0)
+            {
+                return Vector3.zero; 
+            }
+            
             return hit.point;
         }
 

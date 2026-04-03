@@ -12,11 +12,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a86459dbbff12482aa0feaf68a09bf92, type: 3}
   m_Name: RookData
   m_EditorClassIdentifier: Assembly-CSharp::ChessPiece
-  attackDamage: 5
+  attackDamage: 10
   attackDelay: 0.1
   attackCooldown: 1
   attackWindup: 0.1
-  attackKnockbackForce: 30
+  attackKnockbackForce: 15
   attackDashForce: 15
   attackDashDuration: 0.1
   attackLength: 1
@@ -24,25 +24,26 @@ MonoBehaviour:
   attackStunTime: 0
   skillDamage: 0
   skillDelay: 0.3
-  skillCooldown: 3
+  skillCooldown: 6
   skillWindup: 0.1
-  skillKnockbackForce: 0
+  skillKnockbackForce: 15
   skillDashForce: 0
   skillDashDuration: 5
   skillLength: 7
   skillRange: 0
   skillStunTime: 0
-  enhancedSkillDamage: 0
+  enhancedSkillDamage: 20
   enhancedSkillDelay: 0
-  enhancedSkillCooldown: 0
-  enhancedSkillWindup: 0
-  enhancedSkillKnockbackForce: 0
-  enhancedSkillDashForce: 0
+  enhancedSkillCooldown: 3
+  enhancedSkillWindup: 0.3
+  enhancedSkillKnockbackForce: 30
+  enhancedSkillDashForce: 20
   enhancedSkillDashDuration: 0
   enhancedSkillLength: 0
   enhancedSkillRange: 0
   enhancedSkillStunTime: 0
-  isEnhancedSkillEnable: 0
+  isEnhancedSkillEnable: 1
+  IsSkillRecastable: 1
   moveSpeed: 4
   promotionCooldown: 30
-  promotionDuration: 60
+  promotionDuration: 8

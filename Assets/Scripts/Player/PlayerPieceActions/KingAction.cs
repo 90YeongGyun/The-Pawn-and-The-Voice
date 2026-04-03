@@ -8,6 +8,7 @@ public class KingAction : MonoBehaviour, IPieceAction
     [SerializeField] private DamageCaster attackZone;
     private PlayerController.PlayerState returnSkillState = PlayerController.PlayerState.Skill;
     private PlayerController playerController;
+    public bool IsSkillRecastable => false;
 
     private void Awake()
     {

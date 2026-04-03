@@ -39,6 +39,7 @@ public class PlayerChessPieceData : ScriptableObject
     public float enhancedSkillRange;
     public float enhancedSkillStunTime;
     public bool isEnhancedSkillEnable;
+    public bool IsSkillRecastable;
 
     [Header("Movement Stat")]
     public float moveSpeed;

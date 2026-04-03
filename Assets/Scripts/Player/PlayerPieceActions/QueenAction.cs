@@ -11,6 +11,7 @@ public class QueenAction : MonoBehaviour, IPieceAction
     private GameObject currentAttackZone = null;
     private PlayerController.PlayerState returnSkillState = PlayerController.PlayerState.Skill;
     private PlayerController playerController;
+    public bool IsSkillRecastable => false;
 
     public void Initialize(PlayerController pc)
     {

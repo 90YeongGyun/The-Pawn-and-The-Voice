@@ -12,6 +12,7 @@ public class PawnAction : MonoBehaviour, IPieceAction
     private PlayerController playerController;
     private GameObject currentPawnDecoy = null;
     private PlayerPawnDecoy currentPlayerPawnDecoy;
+    public bool IsSkillRecastable => false;
 
     private void Awake()
     {

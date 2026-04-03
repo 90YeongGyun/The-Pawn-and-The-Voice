@@ -11,6 +11,7 @@ public class BishopAction : MonoBehaviour, IPieceAction
     private PlayerController.PlayerState returnSkillState = PlayerController.PlayerState.AimingSkill;
     private PlayerController playerController;
     private float skillRemainedDuration;
+    public bool IsSkillRecastable => false;
 
     private void Awake()
     {
