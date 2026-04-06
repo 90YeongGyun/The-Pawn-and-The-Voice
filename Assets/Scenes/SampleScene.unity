@@ -399,7 +399,7 @@ MonoBehaviour:
     m_Bits: 1024
   obstacleLayer:
     serializedVersion: 2
-    m_Bits: 0
+    m_Bits: 4096
 --- !u!1 &232000792
 GameObject:
   m_ObjectHideFlags: 0
@@ -1416,6 +1416,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1701375276}
     m_Modifications:
+    - target: {fileID: 793128042961881708, guid: 73215e5bdc2934be7bf458d173bfba75, type: 3}
+      propertyPath: attackRange
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 793128042961881708, guid: 73215e5bdc2934be7bf458d173bfba75, type: 3}
       propertyPath: playerTarget
       value: 
@@ -3566,7 +3570,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4c1b2754719e443d582f1281189ecfbb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  healthPoint: 50
+  healthPoint: 100
   damagedZone: {fileID: 967657532}
 --- !u!33 &1601620926
 MeshFilter:
@@ -4048,6 +4052,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1701375276}
     m_Modifications:
+    - target: {fileID: 793128042961881708, guid: 73215e5bdc2934be7bf458d173bfba75, type: 3}
+      propertyPath: attackRange
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 793128042961881708, guid: 73215e5bdc2934be7bf458d173bfba75, type: 3}
       propertyPath: playerTarget
       value: 
@@ -4942,6 +4950,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1701375276}
     m_Modifications:
+    - target: {fileID: 793128042961881708, guid: 73215e5bdc2934be7bf458d173bfba75, type: 3}
+      propertyPath: attackRange
+      value: 2
+      objectReference: {fileID: 0}
     - target: {fileID: 793128042961881708, guid: 73215e5bdc2934be7bf458d173bfba75, type: 3}
       propertyPath: playerTarget
       value: 

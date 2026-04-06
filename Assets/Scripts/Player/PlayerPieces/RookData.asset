@@ -37,7 +37,7 @@ MonoBehaviour:
   enhancedSkillCooldown: 3
   enhancedSkillWindup: 0.3
   enhancedSkillKnockbackForce: 30
-  enhancedSkillDashForce: 20
+  enhancedSkillDashForce: 30
   enhancedSkillDashDuration: 0
   enhancedSkillLength: 0
   enhancedSkillRange: 0

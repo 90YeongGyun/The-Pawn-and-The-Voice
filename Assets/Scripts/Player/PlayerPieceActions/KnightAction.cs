@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class KnightAction : MonoBehaviour, IPieceAction
@@ -63,6 +64,7 @@ public class KnightAction : MonoBehaviour, IPieceAction
     {
         StartCoroutine(AttackRoutine(targetLayer, onAttackStart, onAttackEnd));
     }
+
     public void ExcuteSkill(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
         if (pieceData.isEnhancedSkillEnable)
@@ -100,7 +102,7 @@ public class KnightAction : MonoBehaviour, IPieceAction
         Vector3 mouseTargetPos = GetMouseFloorPosition();
         
         Vector3 startPos = playerController.transform.position; 
-        Vector3 finalPos = startPos; 
+        Vector3 finalPos = startPos;
 
         if (mouseTargetPos != Vector3.zero)
         {
@@ -109,14 +111,12 @@ public class KnightAction : MonoBehaviour, IPieceAction
             Vector3 offset = targetFlat - startFlat;
 
             offset = Vector3.ClampMagnitude(offset, pieceData.skillLength);
-            finalPos = new Vector3(startPos.x + offset.x, 1f, startPos.z + offset.z);
+            finalPos = new Vector3(startPos.x + offset.x, startPos.y, startPos.z + offset.z);
         }
 
         yield return new WaitForSeconds(pieceData.skillWindup);
         playerController.playerCharacterController.enabled = false;
         transform.root.gameObject.layer = LayerMask.NameToLayer("GhostPlayer");
-        
-        Vector3 hoverPos = new Vector3(finalPos.x, finalPos.y + 3.0f, finalPos.z);
 
         float elapsed = 0f;
         while (elapsed < pieceData.skillDashDuration) 
@@ -124,24 +124,12 @@ public class KnightAction : MonoBehaviour, IPieceAction
             elapsed += Time.deltaTime;
             float t = elapsed / pieceData.skillDashDuration;
             
-            playerController.transform.position = Vector3.Lerp(startPos, hoverPos, t);
+            playerController.transform.position = Vector3.Lerp(startPos, finalPos, t);
             yield return null; 
         }
-        playerController.transform.position = hoverPos; 
-
-        yield return new WaitForSeconds(0.15f); 
-
-        elapsed = 0f;
-        float slamDuration = 0.05f; 
-        while (elapsed < slamDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = elapsed / slamDuration;
-            
-            playerController.transform.position = Vector3.Lerp(hoverPos, finalPos, t);
-            yield return null;
-        }
         playerController.transform.position = finalPos; 
+
+        yield return new WaitForSeconds(0.1f);
 
         skillZone.EnableCaster(targetLayer, pieceData.skillDamage, pieceData.skillKnockbackForce, pieceData.skillStunTime); 
         yield return new WaitForSeconds(0.1f);
@@ -163,7 +151,7 @@ public class KnightAction : MonoBehaviour, IPieceAction
         Vector3 mouseTargetPos = GetMouseFloorPosition();
         
         Vector3 startPos = playerController.transform.position; 
-        Vector3 finalPos = startPos; 
+        Vector3 finalPos = startPos;
 
         if (mouseTargetPos != Vector3.zero)
         {
@@ -171,52 +159,86 @@ public class KnightAction : MonoBehaviour, IPieceAction
             Vector3 targetFlat = new Vector3(mouseTargetPos.x, 0, mouseTargetPos.z);
             Vector3 offset = targetFlat - startFlat;
 
-            offset = Vector3.ClampMagnitude(offset, pieceData.skillLength);
-            finalPos = new Vector3(startPos.x + offset.x, 1f, startPos.z + offset.z);
+            offset = Vector3.ClampMagnitude(offset, pieceData.enhancedSkillLength);
+            finalPos = new Vector3(startPos.x + offset.x, startPos.y, startPos.z + offset.z);
         }
+
+        List<Vector3> waypoints = CalculateZigZagWayPoints(startPos, finalPos);
 
         yield return new WaitForSeconds(pieceData.enhancedSkillWindup);
         playerController.playerCharacterController.enabled = false;
         transform.root.gameObject.layer = LayerMask.NameToLayer("GhostPlayer");
-        
-        Vector3 hoverPos = new Vector3(finalPos.x, finalPos.y + 3.0f, finalPos.z);
 
-        float elapsed = 0f;
-        while (elapsed < pieceData.skillDashDuration) 
+        foreach (var waypoint in waypoints)
         {
-            elapsed += Time.deltaTime;
-            float t = elapsed / pieceData.skillDashDuration;
+            Vector3 currentSegmentStart = playerController.transform.position;
+            Vector3 currentSegmentEnd = AdjustTargetPositionToObstacle(currentSegmentStart, waypoint);
+
+            float elapsed = 0f;
+            while (elapsed < pieceData.enhancedSkillDashDuration) 
+            {
+                elapsed += Time.deltaTime;
+                float t = elapsed / pieceData.enhancedSkillDashDuration;
+                
+                playerController.transform.position = Vector3.Lerp(currentSegmentStart, currentSegmentEnd, t);
+                yield return null; 
+            }
+            playerController.transform.position = currentSegmentEnd; 
+
+            yield return new WaitForSeconds(0.1f);
+
+            skillZone.EnableCaster(targetLayer, pieceData.enhancedSkillDamage, pieceData.enhancedSkillKnockbackForce, pieceData.enhancedSkillStunTime); 
+            yield return new WaitForSeconds(0.1f);
             
-            playerController.transform.position = Vector3.Lerp(startPos, hoverPos, t);
-            yield return null; 
+            ClearOverlapArea(targetLayer); 
+            skillZone.DisableCaster();
         }
-        playerController.transform.position = hoverPos; 
-
-        yield return new WaitForSeconds(0.15f); 
-
-        elapsed = 0f;
-        float slamDuration = 0.05f; 
-        while (elapsed < slamDuration)
-        {
-            elapsed += Time.deltaTime;
-            float t = elapsed / slamDuration;
-            
-            playerController.transform.position = Vector3.Lerp(hoverPos, finalPos, t);
-            yield return null;
-        }
-        playerController.transform.position = finalPos; 
-
-        enhancedSkillZone.EnableCaster(targetLayer, pieceData.enhancedSkillDamage, pieceData.enhancedSkillKnockbackForce, pieceData.enhancedSkillStunTime); 
-        yield return new WaitForSeconds(0.1f);
-        
-        ClearOverlapArea(targetLayer); 
-        enhancedSkillZone.DisableCaster();     
 
         transform.root.gameObject.layer = LayerMask.NameToLayer("Player");
         playerController.playerCharacterController.enabled = true;
 
         yield return new WaitForSeconds(pieceData.enhancedSkillDelay);
         onSkillEnd?.Invoke();
+    }
+
+    private List<Vector3> CalculateZigZagWayPoints(Vector3 startPosition, Vector3 endPosition)
+    {
+        List<Vector3> waypoints = new List<Vector3>();
+        Vector3 lineVector = endPosition - startPosition;
+
+        Vector3 rightVector = Vector3.Cross(Vector3.up, lineVector).normalized;
+
+        float fixedOffset = Mathf.Max(pieceData.enhancedSkillRange, 1f);
+
+        Vector3 p1 = startPosition + lineVector * 0.33f;
+        Vector3 wp1 = p1 - rightVector * fixedOffset; 
+        wp1.y = startPosition.y;
+        waypoints.Add(wp1);
+
+        Vector3 p2 = startPosition + lineVector * 0.66f;
+        Vector3 wp2 = p2 + rightVector * fixedOffset; 
+        wp2.y = startPosition.y;
+        waypoints.Add(wp2);
+
+        Vector3 wp3 = endPosition;
+        wp3.y = startPosition.y;
+        waypoints.Add(wp3);
+
+        return waypoints;
+    }
+
+    private Vector3 AdjustTargetPositionToObstacle(Vector3 start, Vector3 target)
+    {
+        Vector3 direction = (target - start).normalized;
+        float distance = Vector3.Distance(start, target);
+        float radius = playerController.playerCharacterController.radius;
+
+        if (Physics.SphereCast(start, radius, direction, out RaycastHit hit, distance, obstacleLayer))
+        {
+            return start + direction * (hit.distance); 
+        }
+        
+        return target;
     }
 
     private Vector3 GetMouseFloorPosition()

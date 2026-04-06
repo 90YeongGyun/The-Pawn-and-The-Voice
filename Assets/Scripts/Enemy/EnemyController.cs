@@ -7,7 +7,7 @@ public class EnemyController : MonoBehaviour, IDamageable
     [Header("Stats")]
     [SerializeField] private float maxHealthPoint = 30;
     [SerializeField] private float chaseRange = 10f;
-    [SerializeField] private float attackRange = 2f;
+    [SerializeField] private float attackRange = 1f;
 
     [SerializeField] private float minRange = 0f;
     [SerializeField] private LayerMask obstacleLayer;

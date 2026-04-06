@@ -39,8 +39,10 @@ public class EnemyMovement : MonoBehaviour
     {
         while (velocity.magnitude > 0.2f)
         {
-            enemyController.enemyCharacterController.Move(velocity * Time.deltaTime);
-
+            if (enemyController.enemyCharacterController.enabled)
+            {
+                enemyController.enemyCharacterController.Move(velocity * Time.deltaTime);
+            }
             velocity = Vector3.Lerp(velocity, Vector3.zero, drag * Time.deltaTime);
 
             yield return null;

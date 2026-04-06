@@ -22,7 +22,7 @@ public class EnemyPawnAction : MonoBehaviour, IEnemyAction
 
         yield return new WaitForSeconds(0.5f);
         transform.root.gameObject.layer = LayerMask.NameToLayer("GhostEnemy");
-        enemyController.enemyMovement.AddImpact(transform.forward, 50f, 10f);
+        enemyController.enemyMovement.AddImpact(transform.forward, 30f, 10f);
         attackZone.EnableCaster(targetLayer, 10f, 10f, 0.2f);
         yield return new WaitForSeconds(0.7f);
         attackZone.DisableCaster();

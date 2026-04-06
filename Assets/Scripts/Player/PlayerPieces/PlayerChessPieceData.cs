@@ -15,7 +15,7 @@ public class PlayerChessPieceData : ScriptableObject
     public float attackRange;
     public float attackStunTime;
 
-    [Header("SKill Stat")]
+    [Header("Skill Stat")]
     public float skillDamage;
     public float skillDelay;
     public float skillCooldown;

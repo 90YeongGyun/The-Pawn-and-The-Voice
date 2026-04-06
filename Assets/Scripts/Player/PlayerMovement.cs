@@ -70,7 +70,7 @@ public class PlayerMovement : MonoBehaviour
     {
         while (velocity.magnitude > 0.2f)
         {
-            if (playerController.enabled)
+            if (playerController.playerCharacterController.enabled)
             {
                 playerController.playerCharacterController.Move(velocity * Time.deltaTime);
             }
