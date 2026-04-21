@@ -108,10 +108,13 @@ public class KnightAction : MonoBehaviour, IPieceAction
         {
             Vector3 startFlat = new Vector3(startPos.x, 0, startPos.z);
             Vector3 targetFlat = new Vector3(mouseTargetPos.x, 0, mouseTargetPos.z);
-            Vector3 offset = targetFlat - startFlat;
+            Vector3 direction = (targetFlat - startFlat).normalized;
+            float distance = Vector3.Distance(startFlat, targetFlat);
 
-            offset = Vector3.ClampMagnitude(offset, pieceData.skillLength);
-            finalPos = new Vector3(startPos.x + offset.x, startPos.y, startPos.z + offset.z);
+            distance = Mathf.Min(distance, pieceData.skillLength);
+            
+            // ⭐️ 장애물 체크 적용
+            finalPos = AdjustTargetPositionToObstacle(startPos, startPos + direction * distance);
         }
 
         yield return new WaitForSeconds(pieceData.skillWindup);

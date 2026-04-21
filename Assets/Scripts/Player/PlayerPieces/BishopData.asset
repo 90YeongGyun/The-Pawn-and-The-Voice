@@ -28,7 +28,7 @@ MonoBehaviour:
   skillWindup: 0.3
   skillKnockbackForce: 20
   skillDashForce: 0
-  skillDashDuration: 0.1
+  skillDashDuration: 5
   skillLength: 0
   skillRange: 0
   skillStunTime: 0.4
@@ -38,11 +38,12 @@ MonoBehaviour:
   enhancedSkillWindup: 0.06
   enhancedSkillKnockbackForce: 20
   enhancedSkillDashForce: 0
-  enhancedSkillDashDuration: 0.02
+  enhancedSkillDashDuration: 1.4
   enhancedSkillLength: 0
   enhancedSkillRange: 0
   enhancedSkillStunTime: 0.06
   isEnhancedSkillEnable: 1
+  IsSkillRecastable: 0
   moveSpeed: 6
   promotionCooldown: 28
   promotionDuration: 7

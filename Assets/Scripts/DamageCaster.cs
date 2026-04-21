@@ -8,6 +8,7 @@ public class DamageCaster : MonoBehaviour
 {
     [SerializeField] private bool isSingleTarget;
     [SerializeField] private bool isRadialAttack;
+    [SerializeField] private bool isPullingAttack;
     [SerializeField] private bool isFalloffAttack;
     private float attackDamage;
     private float knockbackForce;
@@ -150,6 +151,10 @@ public class DamageCaster : MonoBehaviour
             if (isRadialAttack)
             {
                 pushDirection = (collider.transform.position - transform.position).normalized;
+            }
+            else if (isPullingAttack)
+            {
+                pushDirection = (transform.position - collider.transform.position).normalized;
             }
 
             pushDirection.y = 0;

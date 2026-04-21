@@ -21,13 +21,13 @@ public class EnemyPawnAction : MonoBehaviour, IEnemyAction
         onAttackStart?.Invoke();
 
         yield return new WaitForSeconds(0.5f);
-        transform.root.gameObject.layer = LayerMask.NameToLayer("GhostEnemy");
+        transform.gameObject.layer = LayerMask.NameToLayer("GhostEnemy");
         enemyController.enemyMovement.AddImpact(transform.forward, 30f, 10f);
         attackZone.EnableCaster(targetLayer, 10f, 10f, 0.2f);
         yield return new WaitForSeconds(0.7f);
         attackZone.DisableCaster();
         ClearOverlapArea(targetLayer);
-        transform.root.gameObject.layer = LayerMask.NameToLayer("Enemy");
+        transform.gameObject.layer = LayerMask.NameToLayer("Enemy");
 
         yield return new WaitForSeconds(0.3f);
         onAttackEnd?.Invoke();

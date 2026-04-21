@@ -84,21 +84,20 @@ public class RookAction : MonoBehaviour, IPieceAction
         onSkillStart?.Invoke();
 
         Vector3 mouseTargetPosition = GetMouseFloorPosition();
-
-        Vector3 finalPosition = playerController.transform.position + playerController.transform.forward;
+        Vector3 startPosition = playerController.transform.position;
+        Vector3 finalPosition = startPosition + playerController.transform.forward;
 
         if (mouseTargetPosition != Vector3.zero)
         {
-            Vector3 startPosition = playerController.transform.position;
-
             Vector3 startFlatPosition = new Vector3(startPosition.x, 0, startPosition.z);
             Vector3 targetFlatPosition = new Vector3(mouseTargetPosition.x, 0, mouseTargetPosition.z);
-
-            Vector3 offset = targetFlatPosition - startFlatPosition;
-
-            offset = Vector3.ClampMagnitude(offset, pieceData.skillLength);
-
-            finalPosition = new Vector3(startPosition.x + offset.x, 1f, startPosition.z + offset.z);
+            Vector3 direction = (targetFlatPosition - startFlatPosition).normalized;
+            float distance = Vector3.Distance(startFlatPosition, targetFlatPosition);
+            
+            distance = Mathf.Min(distance, pieceData.skillLength);
+            
+            // ⭐️ 장애물 체크: 플레이어 위치에서 목표 지점까지 경로 확인
+            finalPosition = AdjustPositionToObstacle(startPosition, startPosition + direction * distance);
         }
 
         if (activeDecoyRook != null)
@@ -122,9 +121,16 @@ public class RookAction : MonoBehaviour, IPieceAction
 
         onSkillStart.Invoke();
 
+        if (activeDecoyRook == null) goto EndEnhanced;
+
         Vector3 startPos = playerController.transform.position;
-        Vector3 offset = (activeDecoyRook.transform.position - playerController.transform.position).normalized;
-        Vector3 finalPos = activeDecoyRook.transform.position - offset;
+        Vector3 decoyPos = activeDecoyRook.transform.position;
+        Vector3 direction = (decoyPos - startPos).normalized;
+        
+        // ⭐️ 돌진 종료 지점 재계산 (디코이 바로 앞)
+        Vector3 finalPos = decoyPos - direction * (playerController.playerCharacterController.radius + 0.1f);
+        // 혹시 모르니 다시 한번 장애물 체크
+        finalPos = AdjustPositionToObstacle(startPos, finalPos);
 
         transform.root.gameObject.layer = LayerMask.NameToLayer("GhostPlayer");
         skillZone.EnableCaster(targetLayer, pieceData.skillDamage, pieceData.skillKnockbackForce, pieceData.skillStunTime);
@@ -132,7 +138,7 @@ public class RookAction : MonoBehaviour, IPieceAction
         playerController.playerCharacterController.enabled = false;
 
         float dashSpeed = pieceData.enhancedSkillDashForce; 
-        while (Vector3.Distance(playerController.transform.position, finalPos) > 0.01f) 
+        while (Vector3.Distance(playerController.transform.position, finalPos) > 0.05f) 
         {
             playerController.transform.position = Vector3.MoveTowards(
                 playerController.transform.position, 
@@ -142,6 +148,7 @@ public class RookAction : MonoBehaviour, IPieceAction
             
             yield return null; 
         }
+        playerController.transform.position = finalPos;
 
         skillZone.DisableCaster();
         ClearOverlapArea(targetLayer);
@@ -155,8 +162,25 @@ public class RookAction : MonoBehaviour, IPieceAction
         yield return new WaitForSeconds(0.1f);
         enhancedSkillZone.DisableCaster();
 
+    EndEnhanced:
         yield return new WaitForSeconds(pieceData.enhancedSkillDelay);
         onSkillEnd.Invoke();
+    }
+
+    private Vector3 AdjustPositionToObstacle(Vector3 start, Vector3 target)
+    {
+        Vector3 direction = (target - start).normalized;
+        float distance = Vector3.Distance(start, target);
+        float radius = playerController.playerCharacterController.radius;
+
+        // SphereCast를 사용하여 경로상의 장애물 확인
+        if (Physics.SphereCast(start + Vector3.up * 0.5f, radius, direction, out RaycastHit hit, distance, obstacleLayer))
+        {
+            // 장애물에 부딪히면 그 지점보다 약간 앞에서 멈춤
+            return start + direction * Mathf.Max(0, hit.distance - 0.1f);
+        }
+        
+        return target;
     }
 
     private void ClearOverlapArea(LayerMask targetLayer)

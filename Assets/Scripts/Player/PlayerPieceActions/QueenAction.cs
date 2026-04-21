@@ -7,6 +7,7 @@ public class QueenAction : MonoBehaviour, IPieceAction
     [SerializeField] private PlayerChessPieceData pieceData;
     [SerializeField] private GameObject attackZone;
     [SerializeField] private DamageCaster skillZone;
+    [SerializeField] private DamageCaster enhancedSkillZone;
     [SerializeField] private LayerMask groundLayer;
     private GameObject currentAttackZone = null;
     private PlayerController.PlayerState returnSkillState = PlayerController.PlayerState.Skill;
@@ -31,7 +32,14 @@ public class QueenAction : MonoBehaviour, IPieceAction
     }
     public void ExcuteSkill(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
-        StartCoroutine(SkillRoutine(targetLayer, onSkillStart, onSkillEnd));
+        if (pieceData.isEnhancedSkillEnable)
+        {
+            StartCoroutine(EnhancedSkillRoutine(targetLayer, onSkillStart, onSkillEnd));
+        }
+        else
+        {
+            StartCoroutine(SkillRoutine(targetLayer, onSkillStart, onSkillEnd));
+        } 
     }
 
     private IEnumerator AttackRoutine(LayerMask targetLayer, Action onAttackStart, Action onAttackEnd)
@@ -75,6 +83,30 @@ public class QueenAction : MonoBehaviour, IPieceAction
     private IEnumerator SkillRoutine(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
         onSkillStart?.Invoke();
+
+        yield return new WaitForSeconds(pieceData.skillWindup);
+        playerController.playerMovement.AddImpact(transform.forward, pieceData.skillDashForce, 10f);
+        skillZone.EnableCaster(targetLayer, pieceData.skillDamage, pieceData.skillKnockbackForce, pieceData.skillStunTime);
+        yield return new WaitForSeconds(pieceData.skillDashDuration);
+        skillZone.DisableCaster();
+
+        playerController.playerPromotion.SacrificeCurrentPiece();
+        yield return new WaitForSeconds(pieceData.skillDelay);
+        onSkillEnd?.Invoke();
+    }
+
+    private IEnumerator EnhancedSkillRoutine(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
+    {
+        onSkillStart?.Invoke();
+
+        yield return new WaitForSeconds(pieceData.enhancedSkillWindup);
+        playerController.playerMovement.AddImpact(transform.forward, pieceData.enhancedSkillDashForce, 10f);
+        enhancedSkillZone.EnableCaster(targetLayer, pieceData.enhancedSkillDamage, pieceData.enhancedSkillKnockbackForce, pieceData.enhancedSkillStunTime);
+        yield return new WaitForSeconds(pieceData.enhancedSkillDashDuration);
+        enhancedSkillZone.DisableCaster();
+
+        playerController.playerPromotion.SacrificeCurrentPiece();
+        yield return new WaitForSeconds(pieceData.skillDelay);
 
         yield return new WaitForSeconds(pieceData.skillWindup);
         playerController.playerMovement.AddImpact(transform.forward, pieceData.skillDashForce, 10f);
