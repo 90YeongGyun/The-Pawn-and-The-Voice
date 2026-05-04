@@ -113,7 +113,6 @@ public class KnightAction : MonoBehaviour, IPieceAction
 
             distance = Mathf.Min(distance, pieceData.skillLength);
             
-            // ⭐️ 장애물 체크 적용
             finalPos = AdjustTargetPositionToObstacle(startPos, startPos + direction * distance);
         }
 
@@ -164,6 +163,7 @@ public class KnightAction : MonoBehaviour, IPieceAction
 
             offset = Vector3.ClampMagnitude(offset, pieceData.enhancedSkillLength);
             finalPos = new Vector3(startPos.x + offset.x, startPos.y, startPos.z + offset.z);
+            finalPos = AdjustTargetPositionToObstacle(startPos, finalPos);
         }
 
         List<Vector3> waypoints = CalculateZigZagWayPoints(startPos, finalPos);
@@ -251,12 +251,7 @@ public class KnightAction : MonoBehaviour, IPieceAction
         int combinedMask = groundLayer | obstacleLayer;
         
         if (Physics.Raycast(ray, out RaycastHit hit, 100f, combinedMask))
-        {
-            if ((obstacleLayer.value & (1 << hit.collider.gameObject.layer)) != 0)
-            {
-                return Vector3.zero; 
-            }
-            
+        {      
             return hit.point;
         }
 

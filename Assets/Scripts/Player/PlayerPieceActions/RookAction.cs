@@ -173,10 +173,8 @@ public class RookAction : MonoBehaviour, IPieceAction
         float distance = Vector3.Distance(start, target);
         float radius = playerController.playerCharacterController.radius;
 
-        // SphereCast를 사용하여 경로상의 장애물 확인
         if (Physics.SphereCast(start + Vector3.up * 0.5f, radius, direction, out RaycastHit hit, distance, obstacleLayer))
         {
-            // 장애물에 부딪히면 그 지점보다 약간 앞에서 멈춤
             return start + direction * Mathf.Max(0, hit.distance - 0.1f);
         }
         
@@ -218,11 +216,6 @@ public class RookAction : MonoBehaviour, IPieceAction
         
         if (Physics.Raycast(ray, out RaycastHit hit, 100f, combinedMask))
         {
-            if ((obstacleLayer.value & (1 << hit.collider.gameObject.layer)) != 0)
-            {
-                return Vector3.zero; 
-            }
-            
             return hit.point;
         }
 

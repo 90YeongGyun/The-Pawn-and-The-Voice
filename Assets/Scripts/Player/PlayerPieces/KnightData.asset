@@ -42,7 +42,7 @@ MonoBehaviour:
   enhancedSkillLength: 10
   enhancedSkillRange: 0
   enhancedSkillStunTime: 3
-  isEnhancedSkillEnable: 1
+  isEnhancedSkillEnable: 0
   IsSkillRecastable: 0
   moveSpeed: 7
   promotionCooldown: 30

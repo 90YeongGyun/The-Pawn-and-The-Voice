@@ -11,12 +11,9 @@ public class BishopAction : MonoBehaviour, IPieceAction
     
     private PlayerController.PlayerState returnSkillState = PlayerController.PlayerState.AimingSkill;
     private PlayerController playerController;
-    private float skillRemainedDuration; // 로컬 변수로 활용
     public bool IsSkillRecastable => false;
 
     private void Awake() => attackZone.DisableCaster();
-
-    // Update에서의 타이머 제거 (코루틴 내에서 관리 권장)
 
     public void Initialize(PlayerController pc)
     {
@@ -38,7 +35,6 @@ public class BishopAction : MonoBehaviour, IPieceAction
             StartCoroutine(SkillRoutine(targetLayer, onSkillStart, onSkillEnd));
     }
 
-    // --- 기본 공격 루틴 (동일) ---
     private IEnumerator AttackRoutine(LayerMask targetLayer, Action onAttackStart, Action onAttackEnd)
     {
         onAttackStart?.Invoke();
@@ -51,17 +47,17 @@ public class BishopAction : MonoBehaviour, IPieceAction
         yield return new WaitForSeconds(pieceData.attackDelay);
     }
 
-    // --- 일반 스킬 루틴 (타이머 및 입력 수정) ---
     private IEnumerator SkillRoutine(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
         onSkillStart?.Invoke();
         
+        yield return null;
+
         int remainedShot = 5;
         float timer = pieceData.skillDashDuration;
 
         while (remainedShot > 0 && playerController.playerState == PlayerController.PlayerState.AimingSkill)
         {
-            // ⭐️ 타이머 깎으면서 클릭 대기
             while (!playerController.playerInput.mouseLeftClick)
             {
                 timer -= Time.deltaTime;
@@ -71,7 +67,7 @@ public class BishopAction : MonoBehaviour, IPieceAction
 
             remainedShot--;
             returnSkillState = PlayerController.PlayerState.Skill;
-            onSkillStart?.Invoke(); // 발사 애니메이션
+            onSkillStart?.Invoke();
 
             yield return new WaitForSeconds(pieceData.skillWindup);
             playerController.playerMovement.AddImpact(transform.forward, pieceData.skillDashForce, 10f);
@@ -81,9 +77,8 @@ public class BishopAction : MonoBehaviour, IPieceAction
             yield return new WaitForSeconds(pieceData.skillDelay);
 
             returnSkillState = PlayerController.PlayerState.AimingSkill;
-            onSkillStart?.Invoke(); // 조준 애니메이션으로 복귀
+            onSkillStart?.Invoke();
 
-            // 클릭 연타 방지: 버튼을 뗄 때까지 잠시 대기
             yield return new WaitForSeconds(0.1f);
         }
 
@@ -91,19 +86,18 @@ public class BishopAction : MonoBehaviour, IPieceAction
         onSkillEnd?.Invoke();
     }
 
-    // --- 강화 스킬 루틴 (불릿 타임 최적화) ---
     private IEnumerator EnhancedSkillRoutine(LayerMask targetLayer, Action onSkillStart, Action onSkillEnd)
     {
         onSkillStart?.Invoke();
         
+        yield return null;
+
         int remainedShot = 5;
         float timer = pieceData.enhancedSkillDashDuration;
-
-        SetTimeScale(0.2f); // ⭐️ 슬로우 모션 시작
+        SetTimeScale(0.2f);
 
         while (remainedShot > 0 && playerController.playerState == PlayerController.PlayerState.AimingSkill)
         {
-            // ⭐️ 슬로우 모션 중에는 unscaledDeltaTime 사용 필수!
             while (!playerController.playerInput.mouseLeftClick)
             {
                 timer -= Time.unscaledDeltaTime; 
@@ -115,7 +109,6 @@ public class BishopAction : MonoBehaviour, IPieceAction
             returnSkillState = PlayerController.PlayerState.Skill;
             onSkillStart?.Invoke();
 
-            // ⭐️ 발사 순간은 답답하지 않게 Realtime(현실시간) 기준으로 대기
             yield return new WaitForSecondsRealtime(pieceData.enhancedSkillWindup);
             
             playerController.playerMovement.AddImpact(transform.forward, pieceData.enhancedSkillDashForce, 10f);
@@ -132,7 +125,7 @@ public class BishopAction : MonoBehaviour, IPieceAction
         }
 
     EndEnhancedSkill:
-        SetTimeScale(1f); // ⭐️ 반드시 시간 복구
+        SetTimeScale(1f);
         onSkillEnd?.Invoke();
     }
 

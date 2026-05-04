@@ -38,7 +38,7 @@ MonoBehaviour:
   enhancedSkillWindup: 0.06
   enhancedSkillKnockbackForce: 20
   enhancedSkillDashForce: 0
-  enhancedSkillDashDuration: 1.4
+  enhancedSkillDashDuration: 5
   enhancedSkillLength: 0
   enhancedSkillRange: 0
   enhancedSkillStunTime: 0.06

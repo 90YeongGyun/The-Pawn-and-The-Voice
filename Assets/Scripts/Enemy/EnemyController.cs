@@ -18,7 +18,7 @@ public class EnemyController : MonoBehaviour, IDamageable
     private float sqrMinRange;
     private float sqrChaseRange;
     private float sqrAttackRange;
-    private float attackCooldown = 3f;
+    private float attackCooldown;
     private float targetScanTimer = 0f;
     private float targetScanInterval = 0.2f;
     public EnemyMovement enemyMovement { get; private set; }
@@ -49,6 +49,8 @@ public class EnemyController : MonoBehaviour, IDamageable
         sqrMinRange = minRange * minRange;
         currentTarget = playerTarget;
         currentHealthPoint = maxHealthPoint;
+
+        SetRandomCooldown();
     }
 
     private void Update()
@@ -189,7 +191,7 @@ public class EnemyController : MonoBehaviour, IDamageable
             attackDirection.y = 0;
             transform.rotation = Quaternion.LookRotation(attackDirection);
 
-            attackCooldown = 5f;
+            SetRandomCooldown();
 
                 enemyAction.ExcuteAttack
                 (
@@ -206,6 +208,11 @@ public class EnemyController : MonoBehaviour, IDamageable
     private void UpdateHit()
     {
         
+    }
+
+    private void SetRandomCooldown()
+    {
+        attackCooldown = UnityEngine.Random.Range(2f, 3.5f);
     }
 
     IEnumerator StunDelay(float stunTime)
